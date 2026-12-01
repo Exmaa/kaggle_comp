@@ -51,7 +51,7 @@ slides <- paste0(
   '</div>',
 
   # Slide 2: Hasil Nyata & Pelajaran Utama (Show, Don't Tell)
-  slide("Slide 2 / 15", "Hasil Nyata pada Data Uji Penuh (70% Private) &amp; Pelajaran Utama",
+  slide("Slide 2 / 16", "Hasil Nyata pada Data Uji Penuh (70% Private) &amp; Pelajaran Utama",
     '<div class="kpis">
       <div class="kpi"><div class="v">0.89882 poin</div><div class="l">Balanced Accuracy Data Uji Penuh (70%)</div></div>
       <div class="kpi"><div class="v">+0.02252 poin</div><div class="l">Selisih di Atas Peringkat #2 (0.87630)</div></div>
@@ -75,7 +75,7 @@ slides <- paste0(
   ),
 
   # Slide 3: Masalah Bisnis, Data, & Definisi Balanced Accuracy (Komentar #8, #31)
-  slide("Slide 3 / 15", "Masalah Bisnis, Karakteristik Data, &amp; Definisi Balanced Accuracy",
+  slide("Slide 3 / 16", "Masalah Bisnis, Karakteristik Data, &amp; Definisi Balanced Accuracy",
     '<div class="grid2">
       <div class="box"><h3>Masalah Bisnis &amp; Struktur Data</h3>
         <ul>
@@ -95,7 +95,7 @@ slides <- paste0(
   ),
 
   # Slide 4: Skema Split Data, Kebocoran ID, & Rumus CSI/PSI (Komentar #6, #13, #33)
-  slide("Slide 4 / 15", "Validasi Data, Penutupan Kebocoran ID, &amp; Rumus Sebaran Fitur (CSI)",
+  slide("Slide 4 / 16", "Validasi Data, Penutupan Kebocoran ID, &amp; Rumus Sebaran Fitur (CSI)",
     '<div class="grid2">
       <div class="box warn"><h3>Skema Split Data &amp; Penghapusan Kolom ID</h3>
         <ul>
@@ -115,17 +115,17 @@ slides <- paste0(
     </div>'
   ),
 
-  # Slide 5: Deduksi & Definisi Masalah Arah Terbalik + Fig 2 (Komentar #7, #8, #32)
-  slide("Slide 5 / 15", "Deduksi &amp; Definisi Masalah Arah Fitur Terbalik (X10, X11)",
+  # Slide 5: Deduksi & Definisi Masalah Arah Terbalik + Fig 2 (Komentar #7, #8, #32, Baru #0)
+  slide("Slide 5 / 16", "Deduksi &amp; Definisi Masalah Arah Fitur Terbalik (X10, X11)",
     paste0('<img class="fig" src="', img2, '">
     <ul>
-      <li><strong>Bagaimana Kami Menduganya?</strong> Model awal (<code>EXP_020C</code>, <code>OOF AUC = 0.77757</code>) berkinerja tinggi di data latih dan <code>CSI &le; 0.0032</code>, tetapi jatuh ke <strong><code>0.47582</code> BA</strong> di data uji. Regresi invers pada <code>14</code> submission + simulasi ABC-MC menyisihkan hipotesis latih (<code>posterior = 0.000</code>) dan menunjuk pembalikan arah <code>X10</code>. Uji 1 aturan tunggal <code>X10 &ge; P60</code> (<code>EXP_022</code>) langsung mencetak <strong><code>0.75190</code> BA</strong>!</li>
-      <li><strong>Arti Hubungan Positif vs Negatif &amp; Implikasi:</strong> Di data latih, kenaikan <code>X10</code> (frekuensi isi ulang) menurunkan peluang <code>Y=1</code> (bobot negatif); di data uji, kenaikan <code>X10</code> justru menaikkan peluang <code>Y=1</code> (bobot positif). Saat dicampur dengan bobot positif <code>X1..X9</code>, keduanya saling meniadakan. <strong>Langkah lanjutan:</strong> Hentikan pelatihan gabungan <code>X1..X11</code>; pisahkan <code>X10, X11</code> dari <code>X1..X9</code>.</li>
+      <li><strong>Bagaimana Kami Menduganya &amp; Arti <code>P60</code> / <code>BA 0.75190</code>:</strong> Model awal (<code>EXP_020C</code>, <code>OOF AUC = 0.77757</code>) jatuh ke <strong><code>0.47582</code> BA</strong> (<code>47,58%</code>) di data uji meski <code>CSI &le; 0.0032</code>. Regresi invers <code>14</code> submission + ABC-MC menunjuk pembalikan <code>X10</code>. Kami uji 1 aturan tunggal: tebak <code>Y=1</code> jika <code>X10 &ge; P60</code> (<strong>persentil ke-60 = <code>7,3</code> kali isi ulang/bulan</strong>, mencakup <code>2.075</code> pelanggan atau <code>41,5%</code> teratas). Hasilnya langsung <strong><code>BA = 0.75190</code></strong> (rata-rata akurasi kelas <code>1</code> &amp; <code>0</code> mencapai <strong><code>75,19%</code></strong>, jauh di atas acak <code>50%</code>).</li>
+      <li><strong>Implikasi &amp; Langkah Lanjutan:</strong> Di data latih, kenaikan <code>X10</code> menurunkan peluang <code>Y=1</code> (bobot negatif); di data uji justru menaikkan peluang <code>Y=1</code> (bobot positif). Saat dicampur dengan <code>X1..X9</code>, bobot keduanya saling meniadakan. <strong>Keputusan:</strong> Hentikan pelatihan gabungan <code>X1..X11</code>; pisahkan <code>X10, X11</code> dari <code>X1..X9</code>.</li>
     </ul>')
   ),
 
   # Slide 6: Evolusi Lengkap Model & Submission (Komentar #21)
-  slide("Slide 6 / 15", "Evolusi Lengkap Pemodelan: Bagaimana Tiap Submission Dihasilkan",
+  slide("Slide 6 / 16", "Evolusi Lengkap Pemodelan: Bagaimana Tiap Submission Dihasilkan",
     '<table>
       <thead><tr><th>Eksperimen</th><th>Model &amp; Metode Pembangkit Prediksi</th><th>Public (30%)</th><th>Private (70%)</th><th>Temuan Kunci</th></tr></thead>
       <tbody>
@@ -141,44 +141,70 @@ slides <- paste0(
     </table>'
   ),
 
-  # Slide 7: Definisi OVB, Marginal vs Direct, & Arsitektur Blok 1 dan Blok 2 (Komentar #9, #10, #11, #20)
-  slide("Slide 7 / 15", "Definisi OVB, Penanganan Variabel Berkorelasi, &amp; Arsitektur Blok 1 vs Blok 2",
-    '<div class="callout"><strong>Apa Itu OVB (Omitted-Variable Bias) &amp; Marginal vs Direct?</strong> <em>Marginal</em> berarti melatih <code>X1..X9</code> tanpa memasukkan <code>X10, X11</code>. Karena <code>X5</code> (<code>r=+0.224</code>), <code>X8</code> (<code>r=-0.071</code>), dan <code>X9</code> (<code>r=-0.113</code>) berkorelasi dengan <code>X10</code>, menghapus <code>X10, X11</code> membuat fitur <code>X1..X9</code> menyerap arah negatif <code>X10</code>. <strong>Penanganan Wajib:</strong> Tetap sertakan <code>X10, X11</code> sebagai kontrol terpisah (<code>Blok 2</code>) saat melatih <code>45.000</code> baris agar bobot <code>Blok 1</code> mencerminkan efek langsung (<em>Direct</em>) saja, lalu buang keluaran <code>Blok 2</code> negatif saat memprediksi uji.</div>
+  # Slide 7: Definisi OVB, Implikasi, & Arsitektur Blok 1 dan Blok 2 (Komentar #9, #10, #11, #20, Baru #1)
+  slide("Slide 7 / 16", "Definisi OVB, Implikasinya, &amp; Arsitektur Blok 1 vs Blok 2",
+    '<div class="callout"><strong>Apa Itu OVB &amp; Apa Implikasinya (Sehingga Apa)?</strong> <em>Marginal</em> berarti melatih <code>X1..X9</code> tanpa <code>X10, X11</code>. Karena <code>X5</code> (<code>r=+0.224</code>), <code>X8</code> (<code>r=-0.071</code>), dan <code>X9</code> (<code>r=-0.113</code>) berkorelasi dengan <code>X10</code>, membuang <code>X10, X11</code> membuat fitur Blok 1 menyerap arah negatif <code>X10</code>. <strong>Implikasinya:</strong> Saat Blok 1 digabung dengan Blok 2 positif di data uji, bobot negatif tersembunyi di Blok 1 melawan Blok 2 sehingga skor Private tertahan di <code>0.88021</code> (kehilangan <code>+0.01861</code> poin BA). <strong>Penanganan:</strong> Pertahankan <code>X10, X11</code> sebagai kontrol terpisah (<code>Blok 2</code>) saat latih agar Blok 1 bersih (<em>Direct</em>), lalu buang keluaran latih Blok 2 saat uji.</div>
     <table>
       <thead><tr><th>Komponen</th><th>Input (Masukan)</th><th>Proses Pelatihan (45.000 Baris, 10-Fold CV)</th><th>Output, Kriteria Pemilihan, &amp; Peran di Ranking</th></tr></thead>
       <tbody>
-        <tr><td><strong>Blok 1A</strong><br>(<code>H1</code> Penuh)</td><td><code>48</code> fitur dari <code>X1..X9</code>: fitur asli, indikator <code>0/1</code>, jarak kuadrat puncak aktif <code>(X5-0.85)<sup>2</sup></code> &amp; <code>(X7-0.85)<sup>2</sup></code>*, rasio, akar, + <code>10</code> fitur kepadatan populasi (GMM/Mahalanobis).</td><td>Dilatih dengan 5 model (<code>CatBoost, LGBM, XGB, GAM, NAM</code>) sambil mengunci kontrol <code>Blok 2</code> agar bebas OVB.</td><td>Skor log-odds <code>h1_conv_ens</code> (terpusat di <code>0</code>). Menangkap seluruh sinyal non-linear <code>X1..X9</code>.</td></tr>
+        <tr><td><strong>Blok 1A</strong><br>(<code>H1</code> Penuh)</td><td><code>48</code> fitur dari <code>X1..X9</code>: fitur asli, indikator <code>0/1</code>, jarak kuadrat puncak aktif <code>(X5-0.85)<sup>2</sup></code> &amp; <code>(X7-0.85)<sup>2</sup></code>*, rasio, akar, + <code>10</code> fitur kepadatan populasi (GMM/Mahalanobis).</td><td>Dilatih dengan 5 model (<code>CatBoost, LGBM, XGB, GAM, NAM</code>) dengan kontrol <code>Blok 2</code> agar bebas OVB.</td><td>Skor log-odds <code>h1_conv_ens</code> (terpusat di <code>0</code>). Menangkap seluruh sinyal non-linear <code>X1..X9</code>.</td></tr>
         <tr><td><strong>Blok 1B</strong><br>(<code>H1B</code> Inti)</td><td><code>18</code> fitur inti dari <strong><code>X5, X7, X8, X9</code> saja</strong> (kriteria: terkuat secara konsisten di uji Jackknife 20-eq dengan <code>t<sub>JK</sub> = +6.60</code>, tanpa derau <code>X1..X4, X6</code>).</td><td>Dilatih dengan cara sama (5 putaran + GAM + NAM) untuk menghasilkan prediktor bervarians rendah.</td><td>Skor <code>h1b_conv_ens</code>. Dirata-rata <code>50%:50%</code> dengan <code>Blok 1A</code> menjadi <code>B1</code> untuk menekan fluktuasi fitur bising.</td></tr>
         <tr><td><strong>Blok 2</strong><br>(<code>H2 &rarr; B2</code>)</td><td><code>11</code> fitur turunan <code>X10, X11</code> saat latih; hanya <code>&radic;X10</code> dan <code>&radic;X11</code> saat prediksi uji.</td><td>Saat latih: menampung koefisien negatif <code>X10, X11</code> agar <code>H1</code> bersih. Saat uji: skor latih dibuang.</td><td>Diganti skor analitik berarah positif <code>B2 = z(z(&radic;X10) + 0.40&middot;z(&radic;X11))</code> untuk digabung ke skor ranking akhir.</td></tr>
       </tbody>
     </table>
-    <div style="font-size:12.5px;color:#475569;">*Asal <code>(X5-0.85)<sup>2</sup></code>: EDA 45k menunjukkan proporsi <code>Y=1</code> tinggi di zona aktif <code>0.40&ndash;0.90</code> (<code>24,3%&ndash;27,2%</code>; mean kasus benar <code>0.927 &lt; 1</code>) lalu anjlok ke <code>11,92%</code> saat <code>X5 = 1.0</code>.</div>'
+    <div style="font-size:12.2px;color:#475569;">*Asal <code>(X5-0.85)<sup>2</sup></code>: EDA 45k menunjukkan proporsi <code>Y=1</code> tinggi di zona aktif <code>0.40&ndash;0.90</code> (<code>24,3%&ndash;27,2%</code>; mean kasus benar <code>0.927 &lt; 1</code>) lalu anjlok ke <code>11,92%</code> saat <code>X5 = 1.0</code>.</div>'
   ),
 
-  # Slide 8: Detail Pelatihan 5 Model & Hyperparameter (Komentar #10, #12, #14, #15, #16, #17, #18, #19, #33)
-  slide("Slide 8 / 15", "Cara Pelatihan 5 Model: Hyperparameter, Offset Bergantian, &amp; Dua Menara",
+  # Slide 8: Detail Pelatihan 5 Model & Hyperparameter (Komentar #10, #15, #16, #17, #18, #33)
+  slide("Slide 8 / 16", "Ringkasan 5 Algoritma Pelatihan, Hyperparameter, &amp; Bobot Gabungan",
     '<table>
-      <thead><tr><th>Algoritma (Bobot Blok 1)</th><th>Hyperparameter Utama (10-Fold CV)</th><th>Mekanisme Pelatihan &amp; Penjelasan Teknis</th><th>OOF AUC (45k)</th></tr></thead>
+      <thead><tr><th>Algoritma (Bobot Blok 1)</th><th>Hyperparameter Utama (10-Fold CV)</th><th>Peran &amp; Karakteristik Keputusan</th><th>OOF AUC (45k)</th></tr></thead>
       <tbody>
-        <tr><td><strong>1. B-Spline GAM</strong> (<code>15%</code>)</td><td><code>QuantileTransformer</code> + <code>SplineTransformer</code> (5&ndash;6 knots, kubik) + <code>LogisticRegression</code> (<code>C=0.25</code>)</td><td><strong>Pelatihan Serentak Awal:</strong> Membentuk kurva halus polinomial kubik dan melatih Blok 1 + Blok 2 bersamaan untuk menjadi titik awal bebas OVB.</td><td><code>0.76779</code></td></tr>
-        <tr><td><strong>2. CatBoost</strong> (<code>28%</code>)<br><strong>3. LightGBM</strong> (<code>22%</code>)<br><strong>4. XGBoost</strong> (<code>20%</code>)</td><td>CB: <code>depth=6, lr=0.04, l2=6</code><br>LGB: <code>leaves=31, lr=0.03, l2=4</code><br>XGB: <code>depth=6, eta=0.03, l2=4</code></td><td><strong>Offset Bergantian (Putaran 1&ndash;8):</strong> Mengunci skor Blok 2 sebagai nilai awal tetap (<code>baseline/init_score/base_margin</code>) saat melatih pohon Blok 1, lalu dibalik. Pohon Blok 1 hanya membelah <code>X1..X9</code> sehingga tidak ada aturan pohon campuran (<code>X8</code> &amp; <code>X10</code>).</td><td><code>0.77032</code> (CB)<br><code>0.76755</code> (LGB)<br><code>0.76621</code> (XGB)</td></tr>
-        <tr><td><strong>5. Two-Tower NAM</strong> (<code>15%</code>)</td><td>PyTorch: T1 (<code>128&rarr;64&rarr;1</code>), T2 (<code>48&rarr;24&rarr;1</code>), <code>LayerNorm + SiLU</code>, <code>AdamW lr=2.5e-3, wd=2e-2</code>, <code>20 epoch</code></td><td><strong>Dua Menara Serentak:</strong> Menara 1 mengolah Blok 1, Menara 2 mengolah Blok 2. <strong>Yang dijumlahkan adalah nilai skalar log-odds keluarannya</strong> (<code>bias + h1 + h2</code>, bukan bobot jaringannya). Menghasilkan batas keputusan kontinu yang mulus (tidak patah seperti tangga pohon).</td><td><code>0.76782</code><br>(<code>PSI=0.0015</code>)</td></tr>
+        <tr><td><strong>1. B-Spline GAM</strong> (<code>15%</code>)</td><td><code>QuantileTransformer</code> + <code>SplineTransformer</code> (5&ndash;6 knots, kubik) + <code>LogisticRegression</code> (<code>C=0.25</code>)</td><td>Regresi logistik serentak dengan kurva polinomial kubik. Memberi titik awal bebas OVB (<code>h2t_g</code>) bagi model pohon.</td><td><code>0.76779</code></td></tr>
+        <tr><td><strong>2. CatBoost</strong> (<code>28%</code>)<br><strong>3. LightGBM</strong> (<code>22%</code>)<br><strong>4. XGBoost</strong> (<code>20%</code>)</td><td>CB: <code>depth=6, lr=0.04, l2=6</code> (3 putaran)<br>LGB: <code>leaves=31, lr=0.03, l2=4</code> (8 putaran)<br>XGB: <code>depth=6, eta=0.03, l2=4</code> (4 putaran)</td><td>Tiga arsitektur pohon keputusan (<em>oblivious</em>, <em>leaf-wise</em>, <em>depth-wise</em>) dilatih memakai mekanisme <strong>Offset Bergantian</strong> (dijelaskan rinci pada Slide 9).</td><td><code>0.77032</code> (CB)<br><code>0.76755</code> (LGB)<br><code>0.76621</code> (XGB)</td></tr>
+        <tr><td><strong>5. Two-Tower NAM</strong> (<code>15%</code>)</td><td>PyTorch: T1 (<code>128&rarr;64&rarr;1</code>), T2 (<code>48&rarr;24&rarr;1</code>), <code>LayerNorm + SiLU</code>, <code>AdamW lr=2.5e-3, wd=2e-2</code>, <code>20 epoch</code></td><td>Jaringan saraf dua menara terpisah. Memberi kurva keputusan kontinu yang halus (tidak patah seperti tangga pohon).</td><td><code>0.76782</code><br>(<code>PSI=0.0015</code>)</td></tr>
       </tbody>
     </table>
-    <div class="callout"><strong>Mengapa Proporsi 70% Pohon + 30% Kurva Halus (<code>0.28+0.22+0.20+0.15+0.15</code>)?</strong> Gabungan rata-rata berbobot skor log-odds ini memadukan ketajaman pohon terbaik (<code>CatBoost</code> tertinggi) dan kehalusan kurva kontinu (<code>GAM + NAM</code>), sehingga <strong>OOF AUC gabungan naik ke <code>0.77051</code></strong> &amp; <strong>Log-Loss = <code>0.41384 nat</code></strong> (satuan informasi berbasis <code>ln</code>; tebakan konstan prior = <code>0.48142 nat</code>).</div>'
+    <div class="callout"><strong>Arti Persentase (<code>70%</code> Pohon + <code>30%</code> Kurva Halus) &amp; Peran Blok 2:</strong> Bobot <code>0.28&middot;CB + 0.22&middot;LGB + 0.20&middot;XGB + 0.15&middot;GAM + 0.15&middot;NAM</code> dipakai untuk merata-ratakan skor log-odds <strong>Blok 1 (<code>H1</code>)</strong> dan <strong>Blok 2 (<code>H2</code>)</strong>. Evaluasi gabungan <strong><code>Joint (H1 + H2)</code></strong> pada 45k data latih mencapai <strong>OOF AUC = <code>0.77051</code></strong> &amp; <strong>Log-Loss = <code>0.41384 nat</code></strong> (<code>nat</code> = satuan kerugian entropi silang berbasis logaritma natural <code>ln</code>; tebakan konstan prior = <code>0.48142 nat</code>). Saat uji, <code>H2</code> (negatif) dibuang dan diganti <code>B2</code> positif.</div>'
   ),
 
-  # Slide 9: Bukti Eliminasi OVB + Standar Acuan (Komentar #22, #23, #24)
-  slide("Slide 9 / 15", "Bukti Bias OVB Hilang: Tolok Ukur Matematis Model Simultan",
+  # Slide 9: Mekanisme Algoritma Input -> Process -> Output (Komentar #12, #14, #19, Baru #2)
+  slide("Slide 9 / 16", "Detail Mekanisme Algoritma: Offset Bergantian &amp; Dua Menara (Input &rarr; Proses &rarr; Output)",
+    '<div class="grid2">
+      <div class="box"><h3>A. Offset Bergantian (GBDT: CatBoost, LGBM, XGB)</h3>
+        <ul>
+          <li><strong>Input:</strong> Matriks fitur <code>X1..X9</code> (Blok 1), label <code>Y</code>, dan vektor angka tetap <code>offset<sub>i</sub> = b<sub>0</sub> + h2<sub>i</sub></code> (skor Blok 2 putaran sebelumnya yang <strong>dibekukan / tidak diubah</strong>).</li>
+          <li><strong>Proses (Langkah Algoritma):</strong>
+            1) Hitung peluang sementara <code>p<sub>i</sub> = sigmoid(offset<sub>i</sub> + h1<sub>i</sub>)</code> &amp; sisa galat <code>r<sub>i</sub> = Y<sub>i</sub> &minus; p<sub>i</sub></code>.<br>
+            2) Pohon <strong>hanya membelah fitur <code>X1..X9</code></strong> untuk memperkecil <code>r<sub>i</sub></code>; <code>offset<sub>i</sub></code> tetap ditambahkan di luar pohon sehingga <strong>tidak ada cabang campuran (<code>X8 &amp; X10</code>)</strong>.<br>
+            3) Pusatkan <code>h1 &larr; h1 &minus; mean(h1)</code>, lalu balik jadikan <code>b<sub>0</sub> + h1<sub>i</sub></code> sebagai <code>offset</code> tetap saat melatih Blok 2 (<code>X10, X11</code>). Ulangi hingga konvergen.</li>
+          <li><strong>Output:</strong> Skor terpisah <code>h1</code> (efek langsung <code>X1..X9</code> bebas OVB) &amp; <code>h2</code> (efek <code>X10, X11</code>).</li>
+        </ul>
+      </div>
+      <div class="box"><h3>B. Dua Menara Serentak (Two-Tower PyTorch NAM)</h3>
+        <ul>
+          <li><strong>Input:</strong> Fitur Blok 1 (<code>Z1</code>) masuk hanya ke <strong>Menara 1</strong>; fitur Blok 2 (<code>Z2</code>) masuk hanya ke <strong>Menara 2</strong> (tidak ada jalur koneksi silang antar menara).</li>
+          <li><strong>Proses (Langkah Algoritma):</strong>
+            1) Menara 1 mengeluarkan <strong>1 angka skalar log-odds <code>h1<sub>i</sub></code></strong>; Menara 2 mengeluarkan <strong>1 angka skalar <code>h2<sub>i</sub></code></strong>.<br>
+            2) <strong>Yang dijumlahkan adalah angka skalar keluarannya</strong> (bukan bobot jaringannya): <code>&eta;<sub>i</sub> = bias + h1<sub>i</sub> + h2<sub>i</sub></code>.<br>
+            3) Hitung <code>BCEWithLogitsLoss(&eta;<sub>i</sub>, Y<sub>i</sub>)</code> dan perbarui bobot kedua menara serentak lewat <em>backpropagation</em>.</li>
+          <li><strong>Output:</strong> Skor kontinu halus <code>h1<sub>nam</sub></code> (<code>OOF AUC = 0.76782</code>, <code>PSI = 0.0015</code>) tanpa lompatan tangga pohon.</li>
+        </ul>
+      </div>
+    </div>'
+  ),
+
+  # Slide 10: Bukti Eliminasi OVB + Standar Acuan (Komentar #22, #23, #24)
+  slide("Slide 10 / 16", "Bukti Bias OVB Hilang: Tolok Ukur Matematis Model Simultan",
     paste0('<img class="fig" src="', img3, '">
     <ul>
-      <li><strong>Arti Sumbu <code>Corr(H1, +&radic;X10)</code>:</strong> Korelasi Pearson antara skor log-odds Blok 1 (<code>H1</code>) dan <code>&radic;X10</code> pada <code>45.000</code> baris latih. <code>&radic;X10</code> dipilih sebagai alat uji karena <code>X10</code> adalah pemicu utama arah terbalik dan berdistribusi miring kanan.</li>
+      <li><strong>Beda <em>Marginal</em> vs <em>Direct</em> (Panel A) &amp; Arti Sumbu (Panel B):</strong> <strong>Marginal (oranye)</strong> = regresi <code>Y ~ X1..X9</code> <em>tanpa</em> <code>X10, X11</code> (koefisien ikut tercemar efek negatif <code>X10</code>); <strong>Direct (biru)</strong> = regresi <code>Y ~ X1..X9 + X10 + X11</code> (efek murni <code>X1..X9</code> saat <code>X10, X11</code> ditahan konstan). Sumbu <code>Corr(H1, +&radic;X10)</code> adalah korelasi skor Blok 1 terhadap <code>&radic;X10</code> di <code>45.000</code> baris latih.</li>
       <li><strong>Siapa yang Menentukan Bersih vs Tercemar?</strong> Tolok ukur objektif adalah <strong>model simultan serentak bebas-OVB</strong> (<code>Joint B-Spline GAM = +0.1674</code>, <code>R GLM Direct = +0.1465</code>, <code>Two-Tower NAM = +0.1352</code>). Nilai alami ketika <code>X10</code> dikontrol berada di rentang <strong><code>+0.135</code> s.d. <code>+0.167</code></strong>. Model <em>marginal</em> tanpa kontrol <code>X10</code> (<code>EXP_029</code>) jatuh ke <strong><code>-0.1844</code></strong> karena mencuri efek negatif <code>-X10</code>; <code>EXP_033</code> pulih tepat ke standar (<strong><code>+0.1420</code></strong>).</li>
     </ul>')
   ),
 
-  # Slide 10: Penggabungan Aditif Skor Positif & Contoh Sederhana (Komentar #25, #26)
-  slide("Slide 10 / 15", "Penggabungan Aditif Skor (S_final) &amp; Cara Penentuan Kelas 1 vs 0",
+  # Slide 11: Penggabungan Aditif Skor Positif & Contoh Sederhana (Komentar #25, #26)
+  slide("Slide 11 / 16", "Penggabungan Aditif Skor (S_final) &amp; Cara Penentuan Kelas 1 vs 0",
     '<div class="callout"><strong>Penggabungan Aditif (Penjumlahan Berbobot Skala z-score):</strong> <code>S_final = z( z(B1 + 2.0&middot;B2) + 0.8&middot;MM8 + 0.8&middot;MM9 )</code>.<br>
     <strong>Mengapa pakai skor <code>S</code> (bukan peluang <code>P</code>)?</strong> Setelah <code>B2</code> dibalik agar cocok dengan data uji, titik potong peluang latih tidak lagi berlaku. Metrik BA hanya bergantung pada urutan peringkat; skor z-score menjaga seluruh komponen setara (rata-rata <code>0</code>, simpangan baku <code>1</code>).</div>
     <table>
@@ -192,8 +218,8 @@ slides <- paste0(
     </table>'
   ),
 
-  # Slide 11: Umpan Balik Submission & Anti-Overfit Fay-Herriot EBLUP + Fig 1 (Komentar #27, #28)
-  slide("Slide 11 / 15", "Siklus Umpan Balik Submission &amp; Anti-Overfit Fay-Herriot EBLUP",
+  # Slide 12: Umpan Balik Submission & Anti-Overfit Fay-Herriot EBLUP + Fig 1 (Komentar #27, #28)
+  slide("Slide 12 / 16", "Siklus Umpan Balik Submission &amp; Anti-Overfit Fay-Herriot EBLUP",
     paste0('<img class="fig" src="', img1, '">
     <ul>
       <li><strong>Cara Mengumpulkan Informasi Iterasi Sebelumnya:</strong> Tiap submission ke-<code>m</code> (<code>m = 1..22</code>) memberi vektor prediksi biner <code>Y<sup>(m)</sup></code> dan skor Public <code>BA<sup>(m)</sup></code> (<code>1.500</code> baris). Kami meregresikan selisih skor <code>BA<sup>(m)</sup> - 0.50</code> terhadap fitur kandidat baru untuk menguji apakah sinyal tambahan benar-benar menjelaskan kenaikan skor atau hanya kebetulan.</li>
@@ -201,8 +227,8 @@ slides <- paste0(
     </ul>')
   ),
 
-  # Slide 12: Validasi Lokal (PSI, KS) & Ambang Batas 42% + Fig 4 (Komentar #29, #33)
-  slide("Slide 12 / 15", "Audit Validasi Lokal (PSI &amp; KS-Drift) serta Pemilihan Ambang Batas 42%",
+  # Slide 13: Validasi Lokal (PSI, KS) & Ambang Batas 42% + Fig 4 (Komentar #29, #33)
+  slide("Slide 13 / 16", "Audit Validasi Lokal (PSI &amp; KS-Drift) serta Pemilihan Ambang Batas 42%",
     paste0('<img class="fig" src="', img4, '">
     <ul>
       <li><strong>Definisi Matematis &amp; Dinamika:</strong> Input = vektor skor <code>45.000</code> latih vs <code>5.000</code> uji. <strong>PSI</strong> = <code>&Sigma;(p<sub>test,k</sub>-p<sub>train,k</sub>)ln(p<sub>test,k</sub>/p<sub>train,k</sub>)</code> (beda proporsi 10 desil). <strong>KS-Drift</strong> = <code>sup<sub>x</sub>|F<sub>train</sub>(x) - F<sub>test</sub>(x)|</code> (selisih kurva kumulatif terbesar). <strong>Implikasi:</strong> Model dengan <code>PSI &ge; 0.010</code> atau <code>KS &ge; 0.020</code> langsung ditolak di lokal tanpa memakai kuota Kaggle (<code>EXP_025B</code> = <code>0.2244</code> ditolak; <code>EXP_033</code> = <code>0.00268</code> &amp; <code>0.01442</code> lolos).</li>
@@ -210,8 +236,8 @@ slides <- paste0(
     </ul>')
   ),
 
-  # Slide 13: Implikasi Bisnis Nyata untuk Telko & Bank (Komentar #31)
-  slide("Slide 13 / 15", "Implikasi Bisnis untuk Kerja Sama Operator Telekomunikasi &amp; Bank",
+  # Slide 14: Implikasi Bisnis Nyata untuk Telko & Bank (Komentar #31)
+  slide("Slide 14 / 16", "Implikasi Bisnis untuk Kerja Sama Operator Telekomunikasi &amp; Bank",
     '<div class="grid2">
       <div class="box"><h3>1. Mengapa Promo Difokuskan ke Top 42%?</h3>
         <ul>
@@ -230,8 +256,8 @@ slides <- paste0(
     </div>'
   ),
 
-  # Slide 14: Reproduksibilitas & Penutup (Komentar #30, #33)
-  slide("Slide 14 / 15", "Validasi Reproduksibilitas, Konfirmasi Akhir, &amp; Penutup",
+  # Slide 15: Reproduksibilitas & Penutup (Komentar #30, #33)
+  slide("Slide 15 / 16", "Validasi Reproduksibilitas, Konfirmasi Akhir, &amp; Penutup",
     '<div class="grid2">
       <div class="box"><h3>Alur Reproduksibilitas &amp; Tata Kelola</h3>
         <ul>
@@ -251,8 +277,8 @@ slides <- paste0(
     dark = TRUE
   ),
 
-  # Slide 15: Daftar Pustaka & Sumber Ilmiah
-  slide("Slide 15 / 15", "Daftar Pustaka &amp; Sumber Praktik Ilmiah",
+  # Slide 16: Daftar Pustaka & Sumber Ilmiah
+  slide("Slide 16 / 16", "Daftar Pustaka &amp; Sumber Praktik Ilmiah",
     '<div class="grid2" style="font-size:13.5px;line-height:1.4;">
       <div>
         <ul>

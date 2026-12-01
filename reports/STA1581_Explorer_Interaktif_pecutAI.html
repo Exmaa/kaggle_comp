@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorer Interaktif Alur Sains Data — Tim pecutAI</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-3: #d97706;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .node-btn[data-active="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .mono-num {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">Tim pecutAI · Praktikum Sains Data (STA1581)</div>
+        <h1 class="text-lg md:text-xl font-bold text-[var(--foreground)]">Explorer Interaktif: Dari Data Mentah X1..X11 Hingga Keputusan Y</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">Klik setiap kotak diagram, ubah mode OVB, jalankan putaran algoritma, dan geser nilai pelanggan secara langsung.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] mono-num">Train: 45.000 baris</span>
+        <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] mono-num">Test: 5.000 baris</span>
+        <span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] mono-num font-semibold text-[var(--success)]">Private BA: 0.89882</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-2 lg:grid-cols-5 gap-2" role="tablist" aria-label="Navigasi Explorer">
+      <button id="tab-flow" role="tab" aria-selected="false" onclick="switchTab('flow')"
+        class="tab-btn text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold transition cursor-pointer">
+        1. Peta Alur 5 Tahap
+        <span class="block font-normal opacity-80 mt-0.5">EDA → Evaluasi</span>
+      </button>
+      <button id="tab-fe" role="tab" aria-selected="false" onclick="switchTab('fe')"
+        class="tab-btn text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold transition cursor-pointer">
+        2. Fitur (48+18+11) & OVB
+        <span class="block font-normal opacity-80 mt-0.5">Marginal vs Direct</span>
+      </button>
+      <button id="tab-algo" role="tab" aria-selected="false" onclick="switchTab('algo')"
+        class="tab-btn text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold transition cursor-pointer">
+        3. Offset & Dua Menara
+        <span class="block font-normal opacity-80 mt-0.5">GBDT & PyTorch NAM</span>
+      </button>
+      <button id="tab-sim" role="tab" aria-selected="false" onclick="switchTab('sim')"
+        class="tab-btn text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold transition cursor-pointer">
+        4. Simulator Pelanggan
+        <span class="block font-normal opacity-80 mt-0.5">X1..X11 → S_final → Y</span>
+      </button>
+      <button id="tab-ba" role="tab" aria-selected="true" onclick="switchTab('ba')"
+        class="tab-btn text-left px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold transition cursor-pointer">
+        5. Balanced Accuracy
+        <span class="block font-normal opacity-80 mt-0.5">OOF vs Public vs Private</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: PETA ALUR 5 TAHAP                              -->
+    <!-- ===================================================== -->
+    <section id="panel-flow" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold">Klik Kotak Tahapan untuk Melihat Input, Proses, Output, & Alasan</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Alur ketat: EDA → Preprocessing → Feature Engineering → Modeling → Evaluasi</span>
+        </div>
+
+        <!-- Interactive 6-Node Flowchart -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-stretch">
+          <button onclick="selectStage(0)" id="stage-btn-0" data-active="true"
+            class="node-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--primary)]">TAHAP 1 · EDA</div>
+              <div class="text-xs font-semibold mt-1">Audit & Arah Terbalik</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">Zero-Inflation, Inverted-U X5, X10 terbalik</div>
+          </button>
+
+          <button onclick="selectStage(1)" id="stage-btn-1" data-active="false"
+            class="node-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--primary)]">TAHAP 2 · PREPROCESSING</div>
+              <div class="text-xs font-semibold mt-1">Split 10-Fold & Scaling</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">Hapus ID, CV Lokal vs Test Kaggle, 3 famili</div>
+          </button>
+
+          <button onclick="selectStage(2)" id="stage-btn-2" data-active="false"
+            class="node-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--primary)]">TAHAP 3 · FEATURE ENG.</div>
+              <div class="text-xs font-semibold mt-1">Pemisahan 2-Blok & MM</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">Blok 1A (48), 1B (18), Blok 2 (11), MM8/9</div>
+          </button>
+
+          <button onclick="selectStage(3)" id="stage-btn-3" data-active="false"
+            class="node-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--primary)]">TAHAP 4 · MODELING</div>
+              <div class="text-xs font-semibold mt-1">5 Algoritma Bebas OVB</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">GAM, 3 GBDT Offset, PyTorch NAM + Aditif</div>
+          </button>
+
+          <button onclick="selectStage(4)" id="stage-btn-4" data-active="false"
+            class="node-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-[var(--primary)]">TAHAP 5 · EVALUASI</div>
+              <div class="text-xs font-semibold mt-1">OVB, PSI/KS, Private LB</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">PSI 0.0027, KS 1.44%, BA 0.89882</div>
+          </button>
+        </div>
+
+        <!-- Stage Inspector -->
+        <div id="stage-detail" class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-4 space-y-3"></div>
+      </div>
+
+      <!-- Local vs Kaggle Clarifier -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h3 class="text-sm font-bold">Ringkasan Cepat: Apa yang Dikerjakan Lokal vs Kaggle Online?</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">1. Lokal — Train & Validasi (45.000 baris)</div>
+            <p class="text-[var(--muted-foreground)]">Punya label Y asli. Dibagi 10-Fold Stratified CV: 90% melatih model, 10% menguji OOF secara bergantian.</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--warning)]">2. Lokal — Cek Sebaran Test (5.000 baris)</div>
+            <p class="text-[var(--muted-foreground)]">Tanpa label Y. Hanya memakai kolom X1..X11 dan skor S_final untuk mengecek kemiripan distribusi (CSI/PSI & KS-Drift).</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--success)]">3. Kaggle Online — Testing Resmi (5.000 baris)</div>
+            <p class="text-[var(--muted-foreground)]">Server Kaggle menilai prediksi biner kita terhadap Y rahasia: 30% Public (1.500 baris) dan 70% Private (3.500 baris).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: LABORATORIUM FITUR (48 + 18 + 11) & OVB        -->
+    <!-- ===================================================== -->
+    <section id="panel-fe" class="hidden space-y-4">
+      <!-- Feature Breakdown -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Laboratorium Rincian Fitur: Dari Mana 48, 18, dan 11 Fitur?</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Pilih salah satu blok untuk melihat daftar lengkap komponen penyusun dan perannya.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectFeatureBlock('1A')" id="fbtn-1A" class="px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Blok 1A (48 Fitur)</button>
+            <button onclick="selectFeatureBlock('1B')" id="fbtn-1B" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Blok 1B (18 Inti)</button>
+            <button onclick="selectFeatureBlock('2')" id="fbtn-2" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Blok 2 (11 Fitur)</button>
+            <button onclick="selectFeatureBlock('MM')" id="fbtn-MM" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Gerbang MM8 & MM9</button>
+          </div>
+        </div>
+
+        <div id="feature-block-view" class="space-y-3"></div>
+      </div>
+
+      <!-- Interactive OVB Simulator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Simulator OVB (Omitted-Variable Bias): Mode Marginal vs Mode Direct</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Bandingkan efek membuang X10, X11 (Marginal) melawan mengontrol X10, X11 di Blok 2 (Direct).</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setOvbMode('marginal')" id="ovb-btn-marg" class="px-3 py-1.5 rounded-md border border-[var(--error)] bg-[var(--content)] text-xs font-semibold cursor-pointer">
+              Uji Mode Marginal (Buang X10, X11)
+            </button>
+            <button onclick="setOvbMode('direct')" id="ovb-btn-dir" class="px-3 py-1.5 rounded-md border border-[var(--success)] bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              Uji Mode Direct (Kontrol Blok 2)
+            </button>
+          </div>
+        </div>
+
+        <div id="ovb-view" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <!-- Everyday Analogy -->
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs space-y-1">
+          <div class="font-bold text-[var(--primary)]">Analogi Orang Awam: Penjualan Es Krim vs Risiko Tenggelam</div>
+          <p class="text-[var(--muted-foreground)]">Jika kita memprediksi risiko orang tenggelam (Y) hanya dari penjualan es krim (X5) dan membuang variabel suhu panas (X10), model akan salah menuduh es krim penyebab orang tenggelam. Di data kita, membuang X10 saat melatih X1..X9 membuat Blok 1 diam-diam meniru arah negatif X10.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: OFFSET BERGANTIAN (GBDT) & DUA MENARA (NAM)    -->
+    <!-- ===================================================== -->
+    <section id="panel-algo" class="hidden space-y-4">
+      <!-- Model Routing Matrix -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold">Peta Rute: Blok Mana Masuk ke Algoritma Pelatihan Mana?</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Pasangan Input Pelatihan</th>
+                <th class="py-2 pr-3">Algoritma & Keluarga Model</th>
+                <th class="py-2 pr-3">Cara Isolasi Blok</th>
+                <th class="py-2 pr-3">Bobot</th>
+                <th class="py-2">Output Skor</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-3 font-semibold" rowspan="3">Pasangan 1:<br/><span class="text-[var(--primary)]">Blok 1A (48) + Blok 2 (11)</span></td>
+                <td class="py-2 pr-3">B-Spline GAM (Regresi Logistik Kurva)</td>
+                <td class="py-2 pr-3">Serentak pada matriks terpisah [S1, S2]</td>
+                <td class="py-2 pr-3 mono-num">15%</td>
+                <td class="py-2 mono-num" rowspan="3">h1_conv_ens<br/><span class="text-[var(--muted-foreground)]">(Joint AUC 0.77051)</span></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">CatBoost (28%), LightGBM (22%), XGBoost (20%)</td>
+                <td class="py-2 pr-3 font-semibold text-[var(--warning)]">Offset Bergantian (3–8 putaran)</td>
+                <td class="py-2 pr-3 mono-num">70%</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3">Two-Tower PyTorch NAM (Neural Network)</td>
+                <td class="py-2 pr-3 font-semibold text-[var(--success)]">Dua Menara Serentak (bias + h1 + h2)</td>
+                <td class="py-2 pr-3 mono-num">15%</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">Pasangan 2:<br/><span class="text-[var(--primary)]">Blok 1B (18) + Blok 2 (11)</span></td>
+                <td class="py-2 pr-3">GBDT [LGB+CB] (50%), B-Spline GAM (25%), PyTorch NAM (25%)</td>
+                <td class="py-2 pr-3">Sama persis (Offset + Serentak), fokus 4 fitur inti X5, X7, X8, X9</td>
+                <td class="py-2 pr-3 mono-num">100%</td>
+                <td class="py-2 mono-num">h1b_conv_ens</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Alternating Backfitting Stepper -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">A. Stepper Interaktif: Offset Bergantian pada GBDT (Alternating Backfitting)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">GBDT membangun pohon berurutan untuk memperbaiki sisa galat (residual). Klik langkah untuk melihat cara kunci-mengunci Blok 1 dan Blok 2.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="prevBfStep()" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">← Sebelumnya</button>
+            <button onclick="nextBfStep()" class="px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Langkah Berikut →</button>
+          </div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="grid grid-cols-5 gap-2 text-xs text-center">
+          <button onclick="setBfStep(0)" id="bf-ind-0" class="p-2 rounded border border-[var(--border)] cursor-pointer font-semibold">0. Inisialisasi</button>
+          <button onclick="setBfStep(1)" id="bf-ind-1" class="p-2 rounded border border-[var(--border)] cursor-pointer font-semibold">1. Kunci B2 → Latih B1</button>
+          <button onclick="setBfStep(2)" id="bf-ind-2" class="p-2 rounded border border-[var(--border)] cursor-pointer font-semibold">2. Kunci B1 → Latih B2</button>
+          <button onclick="setBfStep(3)" id="bf-ind-3" class="p-2 rounded border border-[var(--border)] cursor-pointer font-semibold">3. Ulang 3–8 Putaran</button>
+          <button onclick="setBfStep(4)" id="bf-ind-4" class="p-2 rounded border border-[var(--border)] cursor-pointer font-semibold">4. Saat Uji (Buang h2)</button>
+        </div>
+
+        <div id="bf-stage-box" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch"></div>
+      </div>
+
+      <!-- Interactive Two-Tower PyTorch NAM Diagram -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">B. Diagram Interaktif: Dua Menara Serentak (Two-Tower PyTorch NAM)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Yang dijumlahkan di ujung hanyalah 1 angka skalar keluaran (h1 dan h2), bukan jaringan atau bobotnya.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setNamMode('train')" id="nam-btn-train" class="px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Mode Latih (45.000 baris)</button>
+            <button onclick="setNamMode('test')" id="nam-btn-test" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Mode Uji (5.000 baris)</button>
+          </div>
+        </div>
+        <div id="nam-diagram" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: SIMULATOR PELANGGAN END-TO-END                 -->
+    <!-- ===================================================== -->
+    <section id="panel-sim" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">Simulator Hitungan Nyata: X1..X11 → Fitur → Blok → S_final → Y (1 atau 0)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Menggunakan rata-rata dan simpangan baku eksak dari 45.000 baris data latih (100% cocok dengan kode produksi).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadPreset('45165')" class="px-3 py-1.5 rounded-md border border-[var(--success)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Muat Pelanggan ID 45165 (Y=1)</button>
+            <button onclick="loadPreset('45060')" class="px-3 py-1.5 rounded-md border border-[var(--error)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Muat Pelanggan ID 45060 (Y=0)</button>
+            <button onclick="loadPreset('border')" class="px-3 py-1.5 rounded-md border border-[var(--warning)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Uji Kasus Batas (+0.09)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Sliders -->
+          <div class="lg:col-span-5 bg-[var(--content)] border border-[var(--border)] rounded-lg p-4 space-y-3 text-xs">
+            <div class="font-bold text-[var(--primary)]">1. Input Data Pelanggan & Keluaran Model Blok 1</div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-h1">Skor Blok 1A (<span class="mono-num">h1_conv_ens</span>, 5 model)</label>
+                <span id="val-h1" class="mono-num font-bold">+0.8417</span>
+              </div>
+              <input id="sl-h1" type="range" min="-2.2" max="2.2" step="0.0001" value="0.8417" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-h1b">Skor Blok 1B (<span class="mono-num">h1b_conv_ens</span>, 18 inti)</label>
+                <span id="val-h1b" class="mono-num font-bold">+0.9122</span>
+              </div>
+              <input id="sl-h1b" type="range" min="-1.8" max="1.8" step="0.0001" value="0.9122" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <hr class="border-[var(--border)]" />
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-x8">Pemakaian Data (<span class="mono-num">X8</span>, MB)</label>
+                <span id="val-x8" class="mono-num font-bold">1060 MB</span>
+              </div>
+              <input id="sl-x8" type="range" min="0" max="5000" step="10" value="1060" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-x9">Belanja Data (<span class="mono-num">X9</span>, Rupiah)</label>
+                <span id="val-x9" class="mono-num font-bold">Rp 41.081</span>
+              </div>
+              <input id="sl-x9" type="range" min="0" max="100000" step="100" value="41081" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-x10">Frekuensi Isi Ulang (<span class="mono-num">X10</span>, kali/bln)</label>
+                <span id="val-x10" class="mono-num font-bold">9.7 kali</span>
+              </div>
+              <input id="sl-x10" type="range" min="0" max="20" step="0.1" value="9.7" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-x11">Aktivitas Transaksi (<span class="mono-num">X11</span>)</label>
+                <span id="val-x11" class="mono-num font-bold">6.0</span>
+              </div>
+              <input id="sl-x11" type="range" min="0" max="12" step="0.1" value="6.0" oninput="recalcSim()" class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div id="preset-note" class="p-2.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <!-- Right: Live Calculation Breakdown -->
+          <div class="lg:col-span-7 space-y-3 text-xs">
+            <!-- Decision Banner -->
+            <div id="decision-card" class="rounded-lg border-2 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Keputusan Akhir (Ambang Top 42% = +0.0906)</div>
+                <div id="decision-text" class="text-lg font-bold mt-0.5">Y = 1 (Potensial Kanal Bank)</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-[var(--muted-foreground)]">Skor Gabungan S_final</div>
+                <div id="out-sfinal" class="text-2xl font-bold mono-num">+1.3520</div>
+              </div>
+            </div>
+
+            <!-- Visual Gauge Bar -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+              <div class="flex justify-between text-[var(--muted-foreground)]">
+                <span>-2.5 (Pasti Y = 0)</span>
+                <span class="font-bold text-[var(--foreground)]">Batas Top 42% (+0.0906)</span>
+                <span>+2.5 (Pasti Y = 1)</span>
+              </div>
+              <div class="relative h-4 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                <!-- Threshold Marker at (+0.0906 + 2.5)/5.0 = 51.81% -->
+                <div style="left: 51.81%" class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)] z-10"></div>
+                <div id="gauge-marker" style="left: 77%" class="absolute top-0.5 bottom-0.5 w-3 -ml-1.5 rounded-full bg-[var(--primary)] z-20 transition-all duration-150"></div>
+              </div>
+            </div>
+
+            <!-- Step-by-Step Formula Ledger -->
+            <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3.5 space-y-2.5">
+              <div class="font-bold text-[var(--primary)]">2. Alur Hitungan Otomatis (Bisa Dicek dengan Kalkulator)</div>
+              <div id="calc-steps" class="space-y-2 mono-num"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 5: BALANCED ACCURACY & FLUKTUASI SUBMISSION       -->
+    <!-- ===================================================== -->
+    <section id="panel-ba" class="space-y-4">
+
+      <!-- Card 1: Mini-Lab Rumus Balanced Accuracy -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">1. Mini-Lab Rumus Balanced Accuracy (BA) vs Akurasi Biasa</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">BA = 0.5 × (TPR + TNR). Menilai seberapa adil model menebak kelas minoritas Y=1 (18,67%) dan mayoritas Y=0 (81,33%).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setBaPreset(0, 100)" class="px-3 py-1.5 rounded-md border border-[var(--error)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Tebak Semua 0 (Jebakan 81,3%)</button>
+            <button onclick="setBaPreset(50, 50)" class="px-3 py-1.5 rounded-md border border-[var(--warning)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Tebak Acak Koin (50/50)</button>
+            <button onclick="setBaPreset(90.2, 89.56)" class="px-3 py-1.5 rounded-md border border-[var(--success)] bg-[var(--content)] text-xs font-semibold cursor-pointer">Profil Juara pecutAI (~0.8988)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center text-xs">
+          <div class="md:col-span-6 space-y-2.5 bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-tpr">Sensitivity / TPR (Akurasi menebak kelas Y = 1)</label>
+                <span id="val-tpr" class="mono-num font-bold text-[var(--primary)]">90.20%</span>
+              </div>
+              <input id="sl-tpr" type="range" min="0" max="100" step="0.1" value="90.2" oninput="renderBaLab()" class="w-full accent-[var(--primary)]" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <label for="sl-tnr">Specificity / TNR (Akurasi menebak kelas Y = 0)</label>
+                <span id="val-tnr" class="mono-num font-bold text-[var(--primary)]">89.56%</span>
+              </div>
+              <input id="sl-tnr" type="range" min="0" max="100" step="0.1" value="89.56" oninput="renderBaLab()" class="w-full accent-[var(--primary)]" />
+            </div>
+          </div>
+
+          <div class="md:col-span-6 grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-lg border-2 border-[var(--primary)] bg-[var(--content)] space-y-1">
+              <div class="text-[var(--muted-foreground)] font-semibold">Balanced Accuracy (Resmi Kaggle)</div>
+              <div id="out-ba-score" class="text-2xl font-bold mono-num text-[var(--primary)]">0.89880</div>
+              <div id="out-ba-formula" class="mono-num text-[var(--muted-foreground)]">0.5 × (0.9020 + 0.8956)</div>
+            </div>
+            <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+              <div class="text-[var(--muted-foreground)] font-semibold">Akurasi Biasa (Pada Prior 18,67%)</div>
+              <div id="out-acc-score" class="text-2xl font-bold mono-num">89.68%</div>
+              <div id="out-acc-note" class="text-[var(--muted-foreground)]">Seimbang di kedua kelas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Grafik Fluktuasi OOF vs Public (30%) vs Private (70%) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold">2. Grafik Fluktuasi Balanced Accuracy: OOF Lokal (45k) vs Public (30%) vs Private (70%)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Klik titik mana saja pada grafik (atau baris tabel di bawah) untuk melihat perubahan eksperimen & sebab fluktuasinya.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setBaDataset('milestones')" id="ds-btn-milestones" class="px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              14 Tonggak Utama (+ OOF Lokal)
+            </button>
+            <button onclick="setBaDataset('all38')" id="ds-btn-all38" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">
+              Semua 38 Submission Resmi Kaggle
+            </button>
+          </div>
+        </div>
+
+        <!-- Series Toggles & Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chk-oof" type="checkbox" checked onchange="renderBaChart()" class="accent-[var(--warning)]" />
+              <span class="inline-block w-3 h-0.5 bg-[var(--warning)]"></span>
+              <span class="font-semibold">OOF BA Lokal (45k Train)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chk-pub" type="checkbox" checked onchange="renderBaChart()" class="accent-[var(--chart-1)]" />
+              <span class="inline-block w-3 h-0.5 bg-[var(--chart-1)]"></span>
+              <span class="font-semibold">Kaggle Public BA (30% · 1.500 baris)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="chk-priv" type="checkbox" checked onchange="renderBaChart()" class="accent-[var(--success)]" />
+              <span class="inline-block w-3 h-0.5 bg-[var(--success)]"></span>
+              <span class="font-semibold">Kaggle Private BA (70% · 3.500 baris)</span>
+            </label>
+          </div>
+          <span id="ba-chart-hint" class="text-[var(--muted-foreground)]">Klik titik bulat/segitiga untuk inspeksi detail</span>
+        </div>
+
+        <!-- Interactive SVG Chart Container -->
+        <div id="ba-svg-wrap" class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--border)] rounded-lg p-2"></div>
+
+        <!-- Selected Submission Inspector -->
+        <div id="sub-inspector" class="rounded-lg border-2 border-[var(--primary)] bg-[var(--content)] p-4 space-y-3 text-xs"></div>
+
+        <!-- 4-Phase Paradox Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--error)]">Fase 1 · Model Campuran (Sub #1–#23)</div>
+            <p class="text-[var(--muted-foreground)]">OOF lokal tinggi (0.708–0.713), tetapi Public/Private anjlok (0.475–0.538). Sebab: X10 Train berarah terbalik terhadap Test.</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--warning)]">Fase 2 · Balik Arah X10 (Sub #24–#28)</div>
+            <p class="text-[var(--muted-foreground)]">Skor uji dibalik positif: OOF di Train turun ke 0.40–0.48, tetapi Kaggle melonjak ke 0.75–0.85! Gap Pub→Priv masih lebar (-0.013 s.d. -0.021).</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--chart-1)]">Fase 3 · 2-Blok Marginal (Sub #29–#34)</div>
+            <p class="text-[var(--muted-foreground)]">Blok 1 dilatih lokal (OOF B1 ~0.672) + B2 positif → Private naik ke 0.882. EXP_028 membuktikan overfit Public (-0.0145).</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1">
+            <div class="font-bold text-[var(--success)]">Fase 4 · 2-Blok Bebas OVB (Sub #35–#38)</div>
+            <p class="text-[var(--muted-foreground)]">Joint OOF BA 0.7065 + bebas OVB → Private melonjak ke 0.89882 (#1) dengan fluktuasi Pub→Priv hanya -0.00046 (~2 baris!).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Grafik Batang Fluktuasi (Private - Public) & Perbandingan 5 Tim -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">3. Fluktuasi Public → Private (Δ = Private − Public) per Tonggak</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Batang mendekati 0 berarti skor di 30% Public sangat konsisten saat dibuka ke 70% Private.</p>
+          <div id="delta-bars" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">4. Bukti Stabilitas 5 Tim (Resmi Kaggle API)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Estimasi selisih baris dihitung pada 5.000 data uji. pecutAI paling stabil sekaligus tertinggi.</p>
+          <div id="team-shake-table" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Card 4: Tabel Lengkap Perubahan Tiap Submission -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold">5. Buku Besar Perubahan Setiap Submission (Klik Baris untuk Sorot di Grafik)</h3>
+          <span id="sub-count-badge" class="text-xs mono-num px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)]">14 Tonggak</span>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-[var(--border)] rounded-lg">
+          <table class="w-full text-xs border-collapse">
+            <thead class="sticky top-0 bg-[var(--card)] border-b border-[var(--border)]">
+              <tr class="text-left text-[var(--muted-foreground)]">
+                <th class="py-2 px-2.5">#</th>
+                <th class="py-2 px-2.5">Eksperimen</th>
+                <th class="py-2 px-2.5">OOF BA (45k)</th>
+                <th class="py-2 px-2.5">Public (30%)</th>
+                <th class="py-2 px-2.5">Private (70%)</th>
+                <th class="py-2 px-2.5">Δ Priv−Pub</th>
+                <th class="py-2 px-2.5">Perubahan Utama & Pelajaran</th>
+              </tr>
+            </thead>
+            <tbody id="sub-table-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Card 5: Tabel Tunggal 3 Keluarga Model, Hyperparameter Tuning Terbaik, & Balanced Accuracy -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold">6. Tabel Tunggal 3 Keluarga Model: Hyperparameter Tuning Terbaik &amp; Balanced Accuracy</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Seluruh angka dihitung langsung dari 10-Fold Stratified CV (45.000 baris Train, seed = 1581) dan berkas produksi EXP_033.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="filterModels('all')" id="mfilt-all" class="px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Semua</button>
+            <button onclick="filterModels('tree')" id="mfilt-tree" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer">Tree-Based (GBDT)</button>
+            <button onclick="filterModels('logistic')" id="mfilt-logistic" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer">Regresi Logistik (GAM)</button>
+            <button onclick="filterModels('nn')" id="mfilt-nn" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer">Neural Network (NAM)</button>
+            <button onclick="filterModels('ens')" id="mfilt-ens" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer">Ensemble &amp; Final</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+          <table class="w-full text-xs border-collapse">
+            <thead class="bg-[var(--content)] border-b border-[var(--border)]">
+              <tr class="text-left text-[var(--muted-foreground)]">
+                <th class="py-2 px-2.5">Keluarga Model</th>
+                <th class="py-2 px-2.5">Model &amp; Blok (Bobot)</th>
+                <th class="py-2 px-2.5">Hyperparameter Tuning Terbaik</th>
+                <th class="py-2 px-2.5">OOF BA Joint (H1+H2)</th>
+                <th class="py-2 px-2.5">OOF BA Blok 1 (H1)</th>
+                <th class="py-2 px-2.5">OOF AUC</th>
+                <th class="py-2 px-2.5">Log-Loss (nat)</th>
+                <th class="py-2 px-2.5">PSI / KS</th>
+                <th class="py-2 px-2.5">Kaggle BA (Pub / Priv)</th>
+              </tr>
+            </thead>
+            <tbody id="model-master-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">
+          Catatan: Model individual tidak di-submit satu per satu ke Kaggle untuk menghemat kuota dan mencegah overfit; <b>5 model Blok 1A + 3 famili Blok 1B</b> digabung ke sistem final <b>EXP_033</b> yang mencetak <b>Public BA = 0.89928</b> dan <b>Private BA = 0.89882 (#1)</b>.
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA KONSTANTA EKSAK DARI 45.000 BARIS TRAIN (VERIFIED BY R SCRIPT)
+    // =========================================================================
+    const STATS = {
+      h1:   { m: 0.0000,  s: 0.8386 },
+      h1b:  { m: 0.0002,  s: 0.6122 },
+      b1:   { m: 0.0000,  s: 0.9317 },
+      s8:   { m: 18.8878, s: 24.3348 },
+      s9:   { m: 85.3311, s: 94.3028 },
+      s10:  { m: 2.5190,  s: 0.8819 },
+      s11:  { m: 1.8278,  s: 0.5819 },
+      b2:   { m: 0.0000,  s: 1.3458 },
+      mm8:  { m: 0.0402,  s: 1.2961 },
+      mm9:  { m: 0.0000,  s: 1.2612 },
+      core: { m: 0.0000,  s: 2.2590 },
+      sf:   { m: 0.0000,  s: 2.4216 },
+      thr:  0.0906
+    };
+
+    // =========================================================================
+    // TAB SWITCHER
+    // =========================================================================
+    function switchTab(id) {
+      ['flow', 'fe', 'algo', 'sim', 'ba'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== id);
+        document.getElementById('tab-' + t).setAttribute('aria-selected', t === id ? 'true' : 'false');
+      });
+    }
+
+    // =========================================================================
+    // TAB 1: STAGE INSPECTOR
+    // =========================================================================
+    const STAGES = [
+      {
+        title: 'Tahap 1 — Eksplorasi Data (EDA)',
+        input: '45.000 baris Train (X1..X11 + Y) dan 5.000 baris Test (X1..X11 tanpa Y).',
+        process: 'Cek urutan ID, hitung penumpukan nilai 0 dan 1.0, hitung CSI antar distribusi, petakan kurva X5 terhadap Y, lalu lacak arah X10 di uji.',
+        output: '4 temuan kunci: (1) ID bocor target 100%, (2) Zero-Inflation X8/X9 (~33%) & Boundary Spike X5/X7 (16%–21%), (3) Inverted-U X5 (jatuh ke 11,92% di X5=1.0), (4) X10, X11 berarah negatif di Train tetapi positif di Test (X10 >= 7,3 mencetak BA = 0.75190).',
+        reason: 'Tanpa EDA arah terbalik ini, model pohon terbaik lokal (AUC 0.778) hancur ke BA = 0.47582 di Kaggle.'
+      },
+      {
+        title: 'Tahap 2 — Preprocessing Data & Validasi',
+        input: 'Dataset Parquet bersih (0 nilai kosong/NA).',
+        process: 'Hapus kolom ID. Bagi 45.000 baris Train menjadi 10-Fold Stratified CV (seed = 1581, proporsi Y=1 tetap 18,67% di tiap lipatan). Terapkan scaling khusus per famili model di dalam lipatan.',
+        output: 'Pohon (CatBoost/LGB/XGB) memakai nilai fitur tanpa scaling mentah; Kurva Logistik (GAM) memakai QuantileTransformer + Spline + StandardScaler; Neural Network (NAM) memakai QuantileTransformer(normal).',
+        reason: 'Fit transformasi di dalam lipatan mencegah kebocoran informasi validasi. Pengujian resmi 5.000 baris Test tetap dilakukan di server Kaggle Online.'
+      },
+      {
+        title: 'Tahap 3 — Feature Engineering (2-Blok & MM8/MM9)',
+        input: '11 fitur mentah X1..X11 yang telah dipisah secara tegas antara (X1..X9) dan (X10, X11).',
+        process: 'Bangun 48 fitur Blok 1A (X1..X9), pilih 18 fitur inti Blok 1B (X5, X7, X8, X9 berdasar Jackknife t_JK = +6.60), bentuk 11 fitur latih Blok 2 (X10, X11), dan gerbang non-linier MM8 & MM9.',
+        output: '3 matriks fitur terisolasi tanpa campuran kolom lintas blok, serta skor gerbang MM8 (max OR + min AND) dan MM9.',
+        reason: 'Membalik X10 di dalam satu pohon merusak korelasi fitur dan meledakkan PSI ke 0.2244. Pemisahan blok menjaga korelasi tetap sehat.'
+      },
+      {
+        title: 'Tahap 4 — Modeling 2-Blok Bebas OVB & Penggabungan',
+        input: 'Pasangan 1 (Blok 1A + Blok 2) masuk ke 5 algoritma; Pasangan 2 (Blok 1B + Blok 2) masuk ke 3 famili.',
+        process: 'Latih GAM serentak, GBDT (CatBoost/LGB/XGB) dengan Offset Bergantian 3–8 putaran, dan PyTorch NAM dengan Dua Menara Serentak. Saat uji, buang h2 negatif latih, gabungkan B1 + 2.0*B2 + 0.8*MM8 + 0.8*MM9.',
+        output: 'Joint OOF AUC = 0.77051 (Log-Loss 0.41384 nat), skor ranking kontinu S_final per pelanggan, dan prediksi biner Top 42% (S_final >= +0.0906).',
+        reason: 'Menjaga Blok 2 selama pelatihan menghilangkan bias OVB, sehingga skor Blok 1 murni meningkat +0.01861 poin BA di data uji penuh.'
+      },
+      {
+        title: 'Tahap 5 — Evaluasi Lokal & Hasil Resmi Kaggle',
+        input: 'Skor OOF 45.000 baris, skor Test 5.000 baris, dan riwayat 22 submission.',
+        process: 'Uji eliminasi OVB (Marginal vs Direct), cek stabilitas sebaran skor (PSI & KS-Drift), terapkan disiplin anti-overfit Fay-Herriot EBLUP (bobot percaya Public = 0%), dan verifikasi Private Leaderboard.',
+        output: 'Corr(H1, +sqrt(X10)) pulih dari -0.1844 ke +0.1420; Score PSI = 0.00268 (<0.010); KS-Drift = 1.44% (<2.0%); Private BA = 0.89882 (#1, selisih Public→Private hanya -0.00046).',
+        reason: 'Seluruh keputusan divalidasi secara matematis sebelum submit sehingga performa tidak goyah saat diuji pada 70% data rahasia.'
+      }
+    ];
+
+    function selectStage(idx) {
+      for (let i = 0; i < 5; i++) {
+        document.getElementById('stage-btn-' + i).setAttribute('data-active', i === idx ? 'true' : 'false');
+      }
+      const s = STAGES[idx];
+      document.getElementById('stage-detail').innerHTML = `
+        <div class="text-sm font-bold text-[var(--primary)]">${s.title}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded border border-[var(--border)] bg-[var(--card)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">INPUT</div>
+            <div class="text-[var(--muted-foreground)]">${s.input}</div>
+          </div>
+          <div class="p-3 rounded border border-[var(--border)] bg-[var(--card)]">
+            <div class="font-bold text-[var(--foreground)] mb-1">PROSES</div>
+            <div class="text-[var(--muted-foreground)]">${s.process}</div>
+          </div>
+          <div class="p-3 rounded border border-[var(--border)] bg-[var(--card)]">
+            <div class="font-bold text-[var(--success)] mb-1">OUTPUT</div>
+            <div class="text-[var(--muted-foreground)]">${s.output}</div>
+          </div>
+          <div class="p-3 rounded border border-[var(--border)] bg-[var(--card)]">
+            <div class="font-bold text-[var(--warning)] mb-1">ALASAN TEKNIS</div>
+            <div class="text-[var(--muted-foreground)]">${s.reason}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: FEATURE LAB & OVB SIMULATOR
+    // =========================================================================
+    const FE_BLOCKS = {
+      '1A': {
+        title: 'Blok 1A — Tepat 48 Fitur (Hanya X1..X9, Zero X10/X11)',
+        summary: '9 + 7 + 6 + 7 + 3 + 6 + 10 = 48 fitur. Masuk ke 5 algoritma (GAM, CatBoost, LightGBM, XGBoost, PyTorch NAM).',
+        groups: [
+          { n: 9, name: 'Fitur Asli', items: 'X1, X2, X3, X4, X5, X6, X7, X8, X9', why: 'Sinyal dasar profil dan perilaku pelanggan.' },
+          { n: 7, name: 'Bendera Nol & Batas (0/1)', items: 'is_x8_zero, is_x9_zero, is_x5_one, is_x7_one, is_x4_zero, is_x1_zero, is_x6_zero', why: 'Menandai penumpukan nilai 0 (~33%) dan 1.0 (~21%).' },
+          { n: 6, name: 'Fitur Kurva Inverted-U (X5, X7)', items: 'x5_clean, x7_clean, log1p(1-X5), log1p(1-X7), (X5-0.85)², (X7-0.85)²', why: 'Mengukur jarak dari zona puncak aktif 0.85 yang ditemukan di EDA.' },
+          { n: 7, name: 'Rasio Perilaku Telekomunikasi', items: 'X8/(X9+1), X2/(X1+1), X2/(X3+1), X6/(X2+1), X6/(X9+1), X9/(X2+1), X3/(X1+1)', why: 'Menangkap efisiensi pemakaian data per rupiah dan pola transaksi.' },
+          { n: 3, name: 'Perkalian Proporsi', items: 'X4*X5, X5*X7, X4*X7', why: 'Menangkap interaksi gabungan antar fitur proporsi.' },
+          { n: 6, name: 'Akar Kuadrat (sqrt)', items: '√X1, √X2, √X3, √X6, √X8, √X9', why: 'Meredam ekor kanan ekstrem agar distribusi lebih seimbang.' },
+          { n: 10, name: 'Kepadatan Populasi Tanpa Label (50k X1..X9)', items: '6 probabilitas klaster GMM(K=6), gmm6_ll, gmm6_ent, gmm12_ll, jarak Mahalanobis', why: 'Mengelompokkan tipe profil pelanggan secara unsupervised tanpa menyentuh Y.' }
+        ]
+      },
+      '1B': {
+        title: 'Blok 1B — Tepat 18 Fitur Inti (Hanya X5, X7, X8, X9)',
+        summary: '4 + 4 + 6 + 2 + 2 = 18 fitur. Dipilih berdasarkan uji Jackknife (t_JK = +6.60 tertinggi). Dirata-rata 50:50 dengan Blok 1A untuk meredam noise X1..X4, X6.',
+        groups: [
+          { n: 4, name: 'Fitur Inti Asli', items: 'X5, X7, X8, X9', why: '4 variabel dengan daya prediksi terkuat dan paling stabil di data uji.' },
+          { n: 4, name: 'Bendera Nol & Batas Inti', items: 'is_x8_zero, is_x9_zero, is_x5_one, is_x7_one', why: 'Menangkap titik potong nol data dan batas jenuh 1.0.' },
+          { n: 6, name: 'Kurva Inverted-U Inti', items: 'x5_clean, x7_clean, log1p(1-X5), log1p(1-X7), (X5-0.85)², (X7-0.85)²', why: 'Memisahkan zona puncak aktif dari titik batas 1.0.' },
+          { n: 2, name: 'Interaksi Inti', items: 'X8/(X9+1), X5*X7', why: 'Rasio kuota terhadap belanja dan sinergi dua proporsi utama.' },
+          { n: 2, name: 'Akar Kuadrat Inti', items: '√X8, √X9', why: 'Menstabilkan skala MB dan Rupiah.' }
+        ]
+      },
+      '2': {
+        title: 'Blok 2 — Tepat 11 Fitur Latih (X10, X11) → Diganti B2 Positif Saat Uji',
+        summary: '2 + 6 + 3 = 11 fitur. Hanya dipakai saat melatih 45.000 baris agar sinyal negatif X10, X11 terserap bersih di luar Blok 1.',
+        groups: [
+          { n: 2, name: 'Fitur Asli', items: 'X10, X11', why: 'Frekuensi isi ulang dan aktivitas transaksi utama.' },
+          { n: 6, name: 'Transformasi Pangkat & Log', items: '√X10, √X11, ln(1+X10), ln(1+X11), X10^0.25, X11^0.25', why: 'Membantu GAM, GBDT, dan NAM menangkap lengkungan kurva X10, X11 saat latih.' },
+          { n: 3, name: 'Interaksi 2 Dimensi', items: 'X10/(X11+1), X10*X11, √(X10*X11)', why: 'Menangkap hubungan bersama antara X10 dan X11 saat pelatihan.' },
+          { n: 1, name: 'Aturan Saat Prediksi Uji (5.000 baris)', items: 'Buang h2 latih! Ganti dengan B2 = z( z(√X10) + 0.40 * z(√X11) )', why: 'Membalik arah sinyal ke positif sesuai hukum data uji tanpa merusak Blok 1.' }
+        ]
+      },
+      'MM': {
+        title: 'Gerbang Interaksi Lintas-Blok: MM8 & MM9 (Aktivasi Non-Linier Tetap)',
+        summary: 'Tiap MM menghasilkan 1 angka skor kontinu per pelanggan (tanpa bobot latih), memakai operator max (OR kontinu) dan min (AND kontinu).',
+        groups: [
+          { n: 1, name: 'MM8 = z( max(z8, z10) + min(z8, z11) )', items: 'z8 = z(√X8), z10 = z(√X10), z11 = z(√X11)', why: 'max(z8, z10) aktif jika kuota ATAU isi ulang tinggi; min(z8, z11) memberi bonus tambahan jika kuota DAN X11 sama-sama tinggi.' },
+          { n: 1, name: 'MM9 = z( max(z9, z10) + min(z9, z10) )', items: 'z9 = z(√X9), z10 = z(√X10)', why: 'Menangkap gabungan belanja kuota X9 dan frekuensi isi ulang X10 (secara aljabar setara z(z9 + z10)).' }
+        ]
+      }
+    };
+
+    function selectFeatureBlock(key) {
+      ['1A', '1B', '2', 'MM'].forEach(k => {
+        const b = document.getElementById('fbtn-' + k);
+        if (k === key) {
+          b.className = 'px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer';
+        } else {
+          b.className = 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+        }
+      });
+      const fb = FE_BLOCKS[key];
+      const rows = fb.groups.map(g => `
+        <tr class="border-b border-[var(--border)]">
+          <td class="py-2 pr-3 mono-num font-bold text-[var(--primary)]">${g.n}</td>
+          <td class="py-2 pr-3 font-semibold">${g.name}</td>
+          <td class="py-2 pr-3 mono-num text-[var(--foreground)]">${g.items}</td>
+          <td class="py-2 text-[var(--muted-foreground)]">${g.why}</td>
+        </tr>
+      `).join('');
+      document.getElementById('feature-block-view').innerHTML = `
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-2">
+          <div class="text-xs font-bold">${fb.title}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${fb.summary}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse mt-2">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-1.5 pr-3">Jml</th>
+                  <th class="py-1.5 pr-3">Kelompok Fitur</th>
+                  <th class="py-1.5 pr-3">Daftar Eksak</th>
+                  <th class="py-1.5">Alasan Dibuat</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setOvbMode(mode) {
+      const bm = document.getElementById('ovb-btn-marg');
+      const bd = document.getElementById('ovb-btn-dir');
+      if (mode === 'marginal') {
+        bm.className = 'px-3 py-1.5 rounded-md border border-[var(--error)] bg-[var(--error)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer';
+        bd.className = 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+        document.getElementById('ovb-view').innerHTML = `
+          <div class="p-3.5 rounded-lg border-2 border-[var(--error)] bg-[var(--content)] space-y-2 text-xs">
+            <div class="font-bold text-[var(--error)]">MODE MARGINAL (EXP_029) — X10, X11 DIBUANG SAAT LATIH</div>
+            <p>1. Model Blok 1 dilatih hanya melihat <span class="mono-num">X1..X9</span> dan target <span class="mono-num">Y</span>.</p>
+            <p>2. Karena <span class="mono-num">X5, X8, X9</span> berkorelasi dengan <span class="mono-num">X10</span>, pohon diam-diam meniru sinyal negatif <span class="mono-num">X10</span>.</p>
+            <p>3. Saat uji, skor Blok 1 justru <b>melawan</b> skor positif Blok 2!</p>
+          </div>
+          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-3 text-xs">
+            <div class="flex justify-between"><span>Korelasi Skor H1 vs +√X10:</span><span class="mono-num font-bold text-[var(--error)]">-0.1844 (Tercemar Negatif)</span></div>
+            <div class="w-full h-3 rounded bg-[var(--card)] overflow-hidden relative">
+              <div style="left:50%" class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]"></div>
+              <div style="left:13%; width:37%" class="absolute top-0 bottom-0 bg-[var(--error)]"></div>
+            </div>
+            <div class="flex justify-between"><span>Skor Private Leaderboard (70%):</span><span class="mono-num font-bold text-[var(--error)]">0.88021 poin BA</span></div>
+            <div class="text-[var(--muted-foreground)]">Tertahan -0.01861 poin BA di bawah potensi sebenarnya karena tabrakan Blok 1 vs Blok 2.</div>
+          </div>
+        `;
+      } else {
+        bd.className = 'px-3 py-1.5 rounded-md border border-[var(--success)] bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer';
+        bm.className = 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+        document.getElementById('ovb-view').innerHTML = `
+          <div class="p-3.5 rounded-lg border-2 border-[var(--success)] bg-[var(--content)] space-y-2 text-xs">
+            <div class="font-bold text-[var(--success)]">MODE DIRECT (EXP_033) — X10, X11 DIKONTROL DI BLOK 2</div>
+            <p>1. Selama pelatihan 45k baris, <span class="mono-num">Blok 2</span> tetap aktif menyerap seluruh efek negatif <span class="mono-num">X10, X11</span>.</p>
+            <p>2. <span class="mono-num">Blok 1</span> hanya belajar efek langsung murni <span class="mono-num">X1..X9</span> tanpa mencampur cabang.</p>
+            <p>3. Saat uji, <span class="mono-num">h2</span> dibuang dan diganti <span class="mono-num">B2</span> positif → kedua blok saling menguatkan!</p>
+          </div>
+          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-3 text-xs">
+            <div class="flex justify-between"><span>Korelasi Skor H1 vs +√X10:</span><span class="mono-num font-bold text-[var(--success)]">+0.1420 (Cocok Standar Direct +0.135..+0.167)</span></div>
+            <div class="w-full h-3 rounded bg-[var(--card)] overflow-hidden relative">
+              <div style="left:50%" class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]"></div>
+              <div style="left:50%; width:28%" class="absolute top-0 bottom-0 bg-[var(--success)]"></div>
+            </div>
+            <div class="flex justify-between"><span>Skor Private Leaderboard (70%):</span><span class="mono-num font-bold text-[var(--success)]">0.89882 poin BA (+0.01861)</span></div>
+            <div class="text-[var(--muted-foreground)]">Lompatan +0.01861 poin BA mengunci peringkat #1 Private Leaderboard.</div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: ALTERNATING BACKFITTING STEPPER & TWO-TOWER NAM
+    // =========================================================================
+    let bfStep = 0;
+    const BF_STEPS = [
+      {
+        b1State: 'SIAP (Belum Dilatih)', b1Class: 'border-[var(--border)]',
+        b2State: 'INISIALISASI DARI GAM', b2Class: 'border-[var(--primary)]',
+        eq: 'b0 = ln(0.1867 / 0.8133) = -1.4715\nh2^(0) = tebakan awal dari B-Spline GAM',
+        desc: 'Putaran 0 menetapkan nilai dasar log-odds populasi (b0 = -1.4715) dan meminjam skor awal Blok 2 dari B-Spline GAM agar GBDT langsung mulai dari titik bebas OVB.'
+      },
+      {
+        b1State: 'SEDANG DILATIH (Pohon X1..X9)', b1Class: 'border-2 border-[var(--success)]',
+        b2State: 'DIKUNCI SEBAGAI OFFSET', b2Class: 'border-2 border-[var(--warning)]',
+        eq: 'offset_i = b0 + h2_i (TETAP/BEKU)\np_i = sigmoid(offset_i + h1_i)\nresidual r_i = Y_i - p_i',
+        desc: 'GBDT hanya menerima fitur Blok 1 (X1..X9). Nilai offset Blok 2 dikunci (init_score/base_margin/baseline). Pohon hanya boleh membelah X1..X9 untuk menutup sisa galat r_i, lalu rata-rata h1 dipusatkan ke 0.'
+      },
+      {
+        b1State: 'DIKUNCI SEBAGAI OFFSET', b1Class: 'border-2 border-[var(--warning)]',
+        b2State: 'SEDANG DILATIH (Pohon X10, X11)', b2Class: 'border-2 border-[var(--success)]',
+        eq: 'offset_i = b0 + h1_i (TETAP/BEKU)\np_i = sigmoid(offset_i + h2_i)\nresidual r_i = Y_i - p_i',
+        desc: 'Peran ditukar! Sekarang skor Blok 1 yang dikunci. GBDT hanya menerima 11 fitur Blok 2 (X10, X11) untuk memperbarui h2 agar sinyal negatif X10 terserap penuh di Blok 2.'
+      },
+      {
+        b1State: 'KONVERGEN (Bebas OVB)', b1Class: 'border-2 border-[var(--primary)]',
+        b2State: 'KONVERGEN (Menyerap Negatif)', b2Class: 'border-2 border-[var(--primary)]',
+        eq: 'LightGBM: 8 putaran · XGBoost: 4 putaran · CatBoost: 3 putaran\nJoint OOF AUC = 0.77051 · Log-Loss = 0.41384 nat',
+        desc: 'Kunci bergantian diulang sampai skor h1 dan h2 stabil. Tidak ada satu pun pohon yang mencampur cabang X5 dan X10.'
+      },
+      {
+        b1State: 'DIPAKAI DI DATA UJI (h1)', b1Class: 'border-2 border-[var(--success)]',
+        b2State: 'DIBUANG! DIGANTI B2 POSITIF', b2Class: 'border-2 border-[var(--error)] opacity-75',
+        eq: 'Prediksi Uji = pakai h1 (bebas OVB)\nh2 latih (misal -0.6377) DIBUANG → ganti B2 = z(z10 + 0.40*z11)',
+        desc: 'Saat memprediksi 5.000 pelanggan uji, kita mengambil murni h1 dari Blok 1, membuang h2 negatif latih, dan menggabungkan B1 dengan B2 arah positif.'
+      }
+    ];
+
+    function setBfStep(idx) {
+      bfStep = idx;
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById('bf-ind-' + i);
+        el.className = i === idx
+          ? 'p-2 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-semibold'
+          : 'p-2 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer font-semibold';
+      }
+      const st = BF_STEPS[idx];
+      document.getElementById('bf-stage-box').innerHTML = `
+        <div class="p-3.5 rounded-lg bg-[var(--content)] ${st.b1Class} space-y-1.5 text-xs">
+          <div class="font-bold text-[var(--primary)]">BLOK 1 (X1..X9)</div>
+          <div class="font-bold">${st.b1State}</div>
+          <p class="text-[var(--muted-foreground)]">Hanya berisi pohon dari 48 fitur Blok 1A (atau 18 fitur Blok 1B).</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--content)] ${st.b2Class} space-y-1.5 text-xs">
+          <div class="font-bold text-[var(--primary)]">BLOK 2 (X10, X11)</div>
+          <div class="font-bold">${st.b2State}</div>
+          <p class="text-[var(--muted-foreground)]">Hanya berisi pohon dari 11 fitur turunan X10 dan X11.</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2 text-xs">
+          <div class="font-bold">Rumus & Aksi pada Langkah Ini</div>
+          <pre class="mono-num text-xs whitespace-pre-wrap p-2 rounded bg-[var(--card)] border border-[var(--border)]">${st.eq}</pre>
+          <p class="text-[var(--muted-foreground)]">${st.desc}</p>
+        </div>
+      `;
+    }
+    function nextBfStep() { setBfStep((bfStep + 1) % 5); }
+    function prevBfStep() { setBfStep((bfStep + 4) % 5); }
+
+    function setNamMode(mode) {
+      const bt = document.getElementById('nam-btn-train');
+      const bs = document.getElementById('nam-btn-test');
+      const isTrain = mode === 'train';
+      bt.className = isTrain
+        ? 'px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+      bs.className = !isTrain
+        ? 'px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+
+      document.getElementById('nam-diagram').innerHTML = `
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg border-2 border-[var(--success)] bg-[var(--content)]">
+            <div class="font-bold text-[var(--success)]">Menara 1 (Khusus Blok 1)</div>
+            <div class="mono-num mt-1">Z1 (48) → 128 → 64 → 1</div>
+            <div class="text-[var(--muted-foreground)] mt-1">LayerNorm + SiLU + Dropout → keluar 1 angka skalar <b>h1</b> (ID 45165: +0.9333).</div>
+          </div>
+          <div class="p-3 rounded-lg border-2 ${isTrain ? 'border-[var(--primary)]' : 'border-[var(--error)] opacity-55'} bg-[var(--content)]">
+            <div class="font-bold ${isTrain ? 'text-[var(--primary)]' : 'text-[var(--error)]'}">Menara 2 (Khusus Blok 2) ${isTrain ? '— AKTIF' : '— DIMATIKAN / DIBUANG'}</div>
+            <div class="mono-num mt-1">Z2 (11) → 48 → 24 → 1</div>
+            <div class="text-[var(--muted-foreground)] mt-1">${isTrain ? 'Menyerap sinyal negatif X10, X11 sebagai 1 angka skalar <b>h2</b>.' : 'Keluaran h2 tidak dipakai saat prediksi 5.000 baris uji.'}</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-center space-y-2 text-xs">
+          <div class="font-bold">Penjumlahan Angka Skalar di Ujung</div>
+          <div class="mono-num text-sm font-bold p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+            ${isTrain ? 'logit = bias + h1 + h2' : 'keluaran uji = h1 (murni)'}
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            ${isTrain ? 'Kedua menara diperbarui serentak lewat BCEWithLogitsLoss & AdamW (20 epoch).' : 'Memberi kurva keputusan kontinu yang halus (OOF AUC = 0.76782, PSI = 0.0015).'}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5 text-xs">
+          <div class="font-bold text-[var(--primary)]">Mengapa Tidak Boleh 1 Jaringan Gabungan?</div>
+          <p class="text-[var(--muted-foreground)]">Jika X1..X9 dan X10, X11 masuk ke satu jaringan saraf yang sama, neuron tengah akan mencampur keduanya. Pemisahan dua menara menjamin Menara 1 tetap murni 100% hanya melihat X1..X9.</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: LIVE END-TO-END CUSTOMER SIMULATOR
+    // =========================================================================
+    const PRESETS = {
+      '45165': {
+        h1: 0.8417, h1b: 0.9122, x8: 1060, x9: 41081, x10: 9.7, x11: 6.0,
+        note: 'Data Nyata Test ID 45165: X5 = 0.840 (puncak Inverted-U), X7 = 0.527, pemakai data aktif (1.060 MB), isi ulang 9,7 kali/bln. Skor h2 latih (-0.6377) dibuang.'
+      },
+      '45060': {
+        h1: -1.2745, h1b: -1.0649, x8: 0, x9: 0, x10: 3.3, x11: 1.7,
+        note: 'Data Nyata Test ID 45060: X5 = 1.000 & X7 = 1.000 (Boundary Spike), X8 = 0 MB & X9 = Rp 0 (Zero-Inflation), isi ulang rendah (3,3 kali/bln).'
+      },
+      'border': {
+        h1: 0.0500, h1b: 0.0800, x8: 350, x9: 7500, x10: 6.4, x11: 3.4,
+        note: 'Simulasi Kasus Batas: Geser sedikit X10 atau h1 untuk melihat bagaimana skor S_final melintasi ambang batas Top 42% (+0.0906).'
+      }
+    };
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      document.getElementById('sl-h1').value = p.h1;
+      document.getElementById('sl-h1b').value = p.h1b;
+      document.getElementById('sl-x8').value = p.x8;
+      document.getElementById('sl-x9').value = p.x9;
+      document.getElementById('sl-x10').value = p.x10;
+      document.getElementById('sl-x11').value = p.x11;
+      document.getElementById('preset-note').textContent = p.note;
+      recalcSim();
+    }
+
+    function fmt(v) { return (v >= 0 ? '+' : '') + v.toFixed(4); }
+
+    function recalcSim() {
+      const h1  = parseFloat(document.getElementById('sl-h1').value);
+      const h1b = parseFloat(document.getElementById('sl-h1b').value);
+      const x8  = parseFloat(document.getElementById('sl-x8').value);
+      const x9  = parseFloat(document.getElementById('sl-x9').value);
+      const x10 = parseFloat(document.getElementById('sl-x10').value);
+      const x11 = parseFloat(document.getElementById('sl-x11').value);
+
+      document.getElementById('val-h1').textContent  = fmt(h1);
+      document.getElementById('val-h1b').textContent = fmt(h1b);
+      document.getElementById('val-x8').textContent  = x8.toLocaleString('id-ID') + ' MB';
+      document.getElementById('val-x9').textContent  = 'Rp ' + x9.toLocaleString('id-ID');
+      document.getElementById('val-x10').textContent = x10.toFixed(1) + ' kali';
+      document.getElementById('val-x11').textContent = x11.toFixed(1);
+
+      const z_h1  = (h1  - STATS.h1.m)  / STATS.h1.s;
+      const z_h1b = (h1b - STATS.h1b.m) / STATS.h1b.s;
+      const b1_raw = 0.5 * z_h1 + 0.5 * z_h1b;
+      const B1 = (b1_raw - STATS.b1.m) / STATS.b1.s;
+
+      const z8  = (Math.sqrt(x8)  - STATS.s8.m)  / STATS.s8.s;
+      const z9  = (Math.sqrt(x9)  - STATS.s9.m)  / STATS.s9.s;
+      const z10 = (Math.sqrt(x10) - STATS.s10.m) / STATS.s10.s;
+      const z11 = (Math.sqrt(x11) - STATS.s11.m) / STATS.s11.s;
+
+      const b2_raw = z10 + 0.40 * z11;
+      const B2 = (b2_raw - STATS.b2.m) / STATS.b2.s;
+
+      const core_raw = B1 + 2.0 * B2;
+      const core = (core_raw - STATS.core.m) / STATS.core.s;
+
+      const mm8_max = Math.max(z8, z10), mm8_min = Math.min(z8, z11);
+      const mm8_raw = mm8_max + mm8_min;
+      const MM8 = (mm8_raw - STATS.mm8.m) / STATS.mm8.s;
+
+      const mm9_max = Math.max(z9, z10), mm9_min = Math.min(z9, z10);
+      const mm9_raw = mm9_max + mm9_min;
+      const MM9 = (mm9_raw - STATS.mm9.m) / STATS.mm9.s;
+
+      const sf_raw = core + 0.8 * MM8 + 0.8 * MM9;
+      const sf = (sf_raw - STATS.sf.m) / STATS.sf.s;
+
+      const isPos = sf >= STATS.thr;
+      const dCard = document.getElementById('decision-card');
+      dCard.className = isPos
+        ? 'rounded-lg border-2 border-[var(--success)] bg-[var(--content)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'
+        : 'rounded-lg border-2 border-[var(--error)] bg-[var(--content)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+      document.getElementById('decision-text').textContent = isPos ? 'Y = 1 (Potensial Kanal Bank)' : 'Y = 0 (Bukan Prioritas Bank)';
+      document.getElementById('decision-text').className = isPos ? 'text-lg font-bold mt-0.5 text-[var(--success)]' : 'text-lg font-bold mt-0.5 text-[var(--error)]';
+      document.getElementById('out-sfinal').textContent = fmt(sf);
+      document.getElementById('out-sfinal').className = isPos ? 'text-2xl font-bold mono-num text-[var(--success)]' : 'text-2xl font-bold mono-num text-[var(--error)]';
+
+      const pct = Math.max(2, Math.min(98, ((sf + 2.5) / 5.0) * 100));
+      document.getElementById('gauge-marker').style.left = pct.toFixed(1) + '%';
+
+      document.getElementById('calc-steps').innerHTML = `
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+          <b>A. Skor Blok 1 (B1):</b> z(h1)=${fmt(z_h1)}, z(h1b)=${fmt(z_h1b)} → 0.5·z(h1) + 0.5·z(h1b) = ${fmt(b1_raw)} → <b>B1 = ${fmt(B1)}</b>
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+          <b>B. Standardisasi √Fitur:</b> z8=${fmt(z8)} · z9=${fmt(z9)} · z10=${fmt(z10)} · z11=${fmt(z11)}
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+          <b>C. Skor Positif Blok 2 (B2):</b> z10 + 0.40·z11 = ${fmt(b2_raw)} → <b>B2 = ${fmt(B2)}</b>
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+          <b>D. Skor Inti (core):</b> B1 + 2.0·B2 = ${fmt(core_raw)} → <b>core = ${fmt(core)}</b>
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">
+          <b>E. Gerbang MM8 & MM9:</b><br/>
+          · MM8 = z(max(z8,z10)[${fmt(mm8_max)}] + min(z8,z11)[${fmt(mm8_min)}]) → <b>MM8 = ${fmt(MM8)}</b><br/>
+          · MM9 = z(max(z9,z10)[${fmt(mm9_max)}] + min(z9,z10)[${fmt(mm9_min)}]) → <b>MM9 = ${fmt(MM9)}</b>
+        </div>
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--primary)]">
+          <b>F. Penggabungan Akhir (S_final):</b> core + 0.8·MM8 + 0.8·MM9 = ${fmt(sf_raw)} → <b>S_final = ${fmt(sf)}</b> ${isPos ? '>=' : '<'} +0.0906 → <b>Y = ${isPos ? '1' : '0'}</b>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: BALANCED ACCURACY MINI-LAB & FLUKTUASI OOF / PUBLIC / PRIVATE
+    // =========================================================================
+    function setBaPreset(tpr, tnr) {
+      document.getElementById('sl-tpr').value = tpr;
+      document.getElementById('sl-tnr').value = tnr;
+      renderBaLab();
+    }
+
+    function renderBaLab() {
+      const tpr = parseFloat(document.getElementById('sl-tpr').value);
+      const tnr = parseFloat(document.getElementById('sl-tnr').value);
+      document.getElementById('val-tpr').textContent = tpr.toFixed(2) + '%';
+      document.getElementById('val-tnr').textContent = tnr.toFixed(2) + '%';
+
+      const ba = 0.5 * (tpr / 100 + tnr / 100);
+      const acc = 0.1867 * tpr + 0.8133 * tnr;
+      document.getElementById('out-ba-score').textContent = ba.toFixed(5);
+      document.getElementById('out-ba-formula').textContent = `0.5 × (${(tpr/100).toFixed(4)} + ${(tnr/100).toFixed(4)})`;
+      document.getElementById('out-acc-score').textContent = acc.toFixed(2) + '%';
+
+      let note = 'Seimbang di kedua kelas.';
+      if (tpr < 10 && tnr > 90) note = 'Menyesatkan! Akurasi tampak tinggi (81%+), tetapi BA hancur di ~0.50 karena gagal menangkap Y=1.';
+      else if (Math.abs(ba - 0.5) < 0.02) note = 'Setara lempar koin (0.50000). Model tidak belajar sinyal apa pun.';
+      else if (ba >= 0.88) note = 'Sangat kuat di kedua kelas: akurat menangkap calon pengguna bank sekaligus menyaring non-target.';
+      document.getElementById('out-acc-note').textContent = note;
+    }
+
+    // 14 Tonggak Utama dengan OOF BA terverifikasi R (45k Train) + Official Kaggle API Public & Private
+    const MILESTONES = [
+      {
+        id: 'Sub #9', code: 'EXP_001', phase: 'Fase 1 · Model Campuran',
+        oof: 0.70768, oofType: 'Train Full (X1..X11)', pub: 0.51900, priv: 0.50849,
+        change: 'Baseline Vanilla XGBoost pada 11 fitur mentah (threshold 0.50).',
+        why: 'OOF lokal tinggi (0.7077), tetapi Kaggle hanya 0.5190/0.5085 karena arah X10 di Train berlawanan dengan Test.'
+      },
+      {
+        id: 'Sub #13', code: 'EXP_003', phase: 'Fase 1 · Model Campuran',
+        oof: 0.70768, oofType: 'Train Full (30 FE)', pub: 0.53525, priv: 0.50505,
+        change: 'Ensemble 4 model (XGB+RF+ET+GLM) dengan 30 fitur turunan & potong 13,34% positif.',
+        why: 'Public naik sementara ke 0.5353, tetapi Private jatuh -0.03020 ke 0.5051 karena memeras threshold pada model yang arah X10-nya terbalik.'
+      },
+      {
+        id: 'Sub #14', code: 'EXP_010', phase: 'Fase 1 · Model Campuran',
+        oof: 0.71259, oofType: 'Train Full (Distill)', pub: 0.53862, priv: 0.51052,
+        change: 'Transductive Distillation (OOF BA tertinggi Fase 1 = 0.7126) pada threshold 13,34%.',
+        why: 'Membuktikan paradoks: makin tinggi OOF di Train campuran, makin keras gap Public→Private (-0.02810) dan skor tetap mentok di ~0.51.'
+      },
+      {
+        id: 'Sub #22', code: 'EXP_020C', phase: 'Fase 1 · Model Campuran',
+        oof: 0.70973, oofType: '72-Model Stack (AUC 0.778)', pub: 0.47582, priv: 0.47565,
+        change: 'Super-Ensemble 72 model (TabArena + Nested Stacking) pada seluruh X1..X11.',
+        why: 'Pemicu deduksi forensik! OOF lokal sangat kuat (0.7097), tetapi Kaggle jatuh di bawah acak (0.4758 Pub / 0.4757 Priv). Ini membuktikan ada fitur dominan yang terbalik arah.'
+      },
+      {
+        id: 'Sub #27', code: 'EXP_022', phase: 'Fase 2 · Balik Arah X10',
+        oof: 0.40064, oofType: 'Skor Uji di Train (Terbalik)', pub: 0.75190, priv: 0.73111,
+        change: 'TITIK BALIK: Aturan tunggal 1 baris "X10 >= P60 (7,3 kali/bln, Top 41,5%)" tanpa ML.',
+        why: 'OOF di Train anjlok ke 0.4006 (bukti arah Train negatif), tetapi Kaggle MELEDAK +0.276 poin ke 0.7519 Pub / 0.7311 Priv! Gap -0.0208 karena baru memakai 1 fitur.'
+      },
+      {
+        id: 'Sub #28', code: 'EXP_023', phase: 'Fase 2 · Balik Arah X10',
+        oof: 0.46943, oofType: 'Skor Uji di Train (Terbalik)', pub: 0.84580, priv: 0.83324,
+        change: 'Rumus z-score 4 fitur positif: log1p(X10) + 0.4*X11 + 0.5*X8 + 0.5*X9 (Top 40%).',
+        why: 'Menambah X11, X8, X9 mengangkat Private +0.1021 poin ke 0.8332. Gap Pub→Priv menyusut dari -0.0208 menjadi -0.0126.'
+      },
+      {
+        id: 'Sub #30', code: 'EXP_024F', phase: 'Fase 2 · Balik Arah X10',
+        oof: 0.48200, oofType: 'Skor Uji di Train (Terbalik)', pub: 0.85400, priv: 0.84105,
+        change: 'Transformasi akar kuadrat PowerSqrt Core-6 (√X10, √X11, √X8, √X9 + penalti batas X5, X7).',
+        why: 'Akar kuadrat meredam ekor kanan ekstrem dan menaikkan Private ke 0.8411 (+0.0078), meski belum memakai model non-linier Blok 1.'
+      },
+      {
+        id: 'Sub #32', code: 'EXP_026', phase: 'Fase 3 · 2-Blok Marginal',
+        oof: 0.67000, oofType: 'Blok 1 Lokal (X1..X9)', pub: 0.87916, priv: 0.85540,
+        change: 'Arsitektur 2-Blok pertama: latih model non-linier Blok 1 (X1..X9) di lokal + gabung B2 positif.',
+        why: 'Public melompat ke 0.8792, tetapi Private hanya 0.8554 (Δ = -0.02376) karena fitur Blok 1 masih bising dan belum memakai fitur Inverted-U.'
+      },
+      {
+        id: 'Sub #34', code: 'EXP_027B', phase: 'Fase 3 · 2-Blok Marginal',
+        oof: 0.67219, oofType: 'Blok 1 Lokal (7-Fam)', pub: 0.88666, priv: 0.88223,
+        change: '10-Fold 7-Famili Blok 1 + fitur Inverted-U (X5, X7) + potong Top 42%.',
+        why: 'Terobosan stabilitas besar! Private melonjak +0.02683 ke 0.8822 dan fluktuasi Pub→Priv menyusut tajam 5 kali lipat menjadi -0.00443.'
+      },
+      {
+        id: 'Sub #35', code: 'EXP_028', phase: 'Fase 3 · Peringatan Overfit',
+        oof: 0.67219, oofType: 'Blok 1 Lokal (Sama)', pub: 0.87219, priv: 0.87015,
+        change: 'EKSPERIMEN OVERFIT: Menyetel koefisien sinergi mengikuti regresi skor Public LB historis.',
+        why: 'Peringatan Fay-Herriot EBLUP terbukti nyata: menyetel ke Public (1.500 baris) langsung menjatuhkan Public -0.01447 dan Private -0.01208!'
+      },
+      {
+        id: 'Sub #37', code: 'EXP_029', phase: 'Fase 3 · 2-Blok Marginal',
+        oof: 0.67285, oofType: 'Blok 1 Marginal (OVB)', pub: 0.88685, priv: 0.88021,
+        change: '17-Model Super-Ensemble Marginal (X10, X11 dibuang saat latih Blok 1, Top 40%).',
+        why: 'Meski memakai 17 model, Private mentok di 0.8802 (Δ = -0.00664). Forensik menemukan racun OVB: Corr(H1, +√X10) = -0.1844 melawan B2!'
+      },
+      {
+        id: 'Sub #38', code: 'EXP_030', phase: 'Fase 4 · 2-Blok Bebas OVB',
+        oof: 0.70409, oofType: 'Joint OOF (H1+H2)', pub: 0.89867, priv: 0.89308,
+        change: 'TEROBOSAN BEBAS OVB #1: 4-Famili Alternating Backfitting (Blok 2 dikunci saat latih, Top 41%).',
+        why: 'Begitu bias OVB dihapus, Public langsung tembus 0.8987 (+0.01182!) dan Private melonjak +0.01287 ke 0.8931 (Δ = -0.00559).'
+      },
+      {
+        id: 'Sub #39', code: 'EXP_033 ★', phase: 'Fase 4 · JUARA #1 FINAL',
+        oof: 0.70651, oofType: 'Joint OOF (5-Fam + NAM)', pub: 0.89928, priv: 0.89882,
+        change: 'MODEL FINAL #1: 5-Famili Konvergen (CatBoost+LGB+XGB+GAM+Two-Tower PyTorch NAM) + MM8/MM9 + Top 42%.',
+        why: 'Joint OOF naik ke 0.7065, Score PSI = 0.00268, KS = 1.44%. Private mencapai 0.89882 (#1) dengan fluktuasi Pub→Priv hanya -0.00046 (~2 baris dari 5.000)!'
+      },
+      {
+        id: 'Sub #41*', code: 'EXP_034*', phase: 'Pasca-Tenggat (Konfirmasi)',
+        oof: 0.70651, oofType: 'Joint OOF (Sama)', pub: 0.89804, priv: 0.89969,
+        change: 'Uji konfirmasi pasca-tenggat (Late Sub): menaikkan sedikit potongan ke Top 43% & bobot w2=2.2.',
+        why: 'Public turun kecil (-0.00124), tetapi Private justru naik ke 0.89969 (+0.00165 di atas Public). Bukti ilmiah bahwa kurva stabilitas kita tidak overfit!'
+      }
+    ];
+
+    // Semua 38 Submission Lengkap Resmi dari Kaggle API
+    const ALL38 = [
+      { id: '#1', code: 'Sub-04', phase: 'Fase 1', oof: null, pub: 0.48070, priv: 0.47582, change: 'Baseline awal (ril cuy lagi)', why: 'Model awal tanpa koreksi arah X10.' },
+      { id: '#2', code: 'Sub-05', phase: 'Fase 1', oof: null, pub: 0.48225, priv: 0.48291, change: 'HistGB + fitur dasar', why: 'Terseret arah negatif X10 di Train.' },
+      { id: '#3', code: 'Sub-06', phase: 'Fase 1', oof: null, pub: 0.47669, priv: 0.47703, change: 'Stacking Logistic', why: 'Terseret arah negatif X10 di Train.' },
+      { id: '#4', code: 'Sub-07', phase: 'Fase 1', oof: null, pub: 0.47978, priv: 0.48156, change: 'Weighted Family B2', why: 'Terseret arah negatif X10 di Train.' },
+      { id: '#5', code: 'Sub-08', phase: 'Fase 1', oof: null, pub: 0.47729, priv: 0.47549, change: 'AutoML Features B3', why: 'Terseret arah negatif X10 di Train.' },
+      { id: '#6', code: 'EXP_001-P1', phase: 'Fase 1', oof: 0.70768, pub: 0.51900, priv: 0.50849, change: 'Vanilla XGBoost (thr=0.50)', why: 'Threshold 0.50 menahan prediksi positif terlalu kecil sehingga kebal sebagian dari X10 terbalik.' },
+      { id: '#7', code: 'EXP_001-P2', phase: 'Fase 1', oof: 0.70768, pub: 0.51889, priv: 0.49934, change: 'XGBoost Quantile Prior 18.67%', why: 'Menurunkan threshold memperbesar kesalahan akibat arah X10 terbalik (-0.0196 Pub→Priv).' },
+      { id: '#8', code: 'EXP_003-P4', phase: 'Fase 1', oof: 0.70768, pub: 0.51988, priv: 0.51503, change: '4-Model Zoo (XGB+RF+ET+GLM) thr=0.50', why: 'Masih di sekitar batas acak 0.515.' },
+      { id: '#9', code: 'EXP_003-Pi', phase: 'Fase 1', oof: 0.70768, pub: 0.52227, priv: 0.49790, change: '4-Model Zoo prior 18.67%', why: 'Private kembali turun di bawah 0.50 (-0.0244).' },
+      { id: '#10', code: 'EXP_003-Vtx', phase: 'Fase 1', oof: 0.70768, pub: 0.53525, priv: 0.50505, change: '4-Model Zoo Parabola Peak 13.34%', why: 'Overfit ke Public (+0.013 Pub), Private jatuh -0.03020!' },
+      { id: '#11', code: 'EXP_010-Vtx', phase: 'Fase 1', oof: 0.71259, pub: 0.53862, priv: 0.51052, change: 'Transductive Vertex 13.34%', why: 'OOF BA lokal tertinggi Fase 1 (0.7126), tetapi Private tetap 0.5105 (Δ -0.0281).' },
+      { id: '#12', code: 'EXP_010-725', phase: 'Fase 1', oof: 0.71259, pub: 0.53482, priv: 0.50947, change: 'Transductive Pos 14.5%', why: 'Private tetap ~0.509.' },
+      { id: '#13', code: 'EXP_010-Pi', phase: 'Fase 1', oof: 0.71259, pub: 0.52813, priv: 0.50481, change: 'Transductive Prior 18.68%', why: 'Private 0.5048.' },
+      { id: '#14', code: 'EXP_014-Vtx', phase: 'Fase 1', oof: 0.71000, pub: 0.52843, priv: 0.50861, change: '30FE Super-Ensemble Vertex 13.34%', why: 'Private 0.5086.' },
+      { id: '#15', code: 'EXP_014-Val', phase: 'Fase 1', oof: 0.71000, pub: 0.53106, priv: 0.50960, change: '30FE Distillation Valley 12.86%', why: 'Private 0.5096.' },
+      { id: '#16', code: 'EXP_016-Vtx', phase: 'Fase 1', oof: 0.70800, pub: 0.52945, priv: 0.50879, change: 'Logistic Stacking Vertex 13.34%', why: 'Private 0.5088.' },
+      { id: '#17', code: 'EXP_016-Val', phase: 'Fase 1', oof: 0.70800, pub: 0.52908, priv: 0.51045, change: 'Logistic Stacking Valley 12.86%', why: 'Private 0.5105.' },
+      { id: '#18', code: 'TabPFN-2.5', phase: 'Fase 1', oof: null, pub: 0.47625, priv: 0.46974, change: 'Foundation model TabPFN 2.5', why: 'Model tabular modern pun anjlok ke 0.4697 karena X10 terbalik.' },
+      { id: '#19', code: 'EXP_020C', phase: 'Fase 1', oof: 0.70973, pub: 0.47582, priv: 0.47565, change: '72-Model TabArena Super-Ensemble (OOF AUC 0.7776)', why: 'Bukti tak terbantahkan: 72 model terbaik pun kalah dari tebak koin karena arah X10 terbalik.' },
+      { id: '#20', code: 'EXP_020C-G', phase: 'Fase 1', oof: 0.70973, pub: 0.53473, priv: 0.51156, change: 'EXP_020C + X8>0 Gate 13.34%', why: 'Gerbang X8>0 sedikit menolong ke 0.5116, tetapi belum menyelesaikan X10.' },
+      { id: '#21', code: 'Sub-24', phase: 'Fase 1', oof: null, pub: 0.47231, priv: 0.47123, change: 'Eksperimen rekan tim (model standar)', why: 'Sama-sama jatuh di bawah 0.50.' },
+      { id: '#22', code: 'GAM-mgcv', phase: 'Fase 1', oof: null, pub: 0.47508, priv: 0.46583, change: 'Logistic GAM (mgcv::bam) semua fitur', why: 'Jatuh ke 0.4658 saat X10 belum dipisah.' },
+      { id: '#23', code: 'Sub-26', phase: 'Fase 1', oof: null, pub: 0.50099, priv: 0.48656, change: 'Uji coba transisi (26 Nov)', why: 'Tepat sebelum probe X10.' },
+      { id: '#24', code: 'EXP_022', phase: 'Fase 2', oof: 0.40064, pub: 0.75190, priv: 0.73111, change: 'TITIK BALIK: Aturan Tunggal X10 >= P60 (41.5%)', why: 'Lompatan +0.251 poin! Membuktikan 100% bahwa X10 berarah positif di Test.' },
+      { id: '#25', code: 'EXP_023', phase: 'Fase 2', oof: 0.46943, pub: 0.84580, priv: 0.83324, change: 'Minimax Strike 1: Core-4 (X10, X11, X8, X9)', why: 'Private melonjak +0.102 poin ke 0.8332.' },
+      { id: '#26', code: 'EXP_024', phase: 'Fase 2', oof: null, pub: 0.81456, priv: 0.80766, change: 'Strike 2: 16-eq Consensus-8 Rank', why: 'Menambahkan fitur lemah sempat menurunkan skor ke 0.8077.' },
+      { id: '#27', code: 'EXP_024F', phase: 'Fase 2', oof: 0.48200, pub: 0.85400, priv: 0.84105, change: 'Strike 3: PowerSqrt Core-6 (√X10,X11,X8,X9 + X5,X7)', why: 'Private naik ke 0.8411 (+0.0078).' },
+      { id: '#28', code: 'EXP_025A', phase: 'Fase 2', oof: null, pub: 0.84912, priv: 0.83269, change: 'Strike 4: Campur 50% Core-6 + 50% model lama', why: 'Menurunkan skor -0.0084 karena komponen lama masih mengandung noise.' },
+      { id: '#29', code: 'EXP_026', phase: 'Fase 3', oof: 0.67000, pub: 0.87916, priv: 0.85540, change: 'Strike 5: 2-Blok Pertama (Blok 1 latih + B2 positif)', why: 'Private naik ke 0.8554, namun gap Pub→Priv -0.0238.' },
+      { id: '#30', code: 'EXP_027', phase: 'Fase 3', oof: 0.67219, pub: 0.84910, priv: 0.83327, change: 'Strike 6: Uji kalibrasi potong awal 7-Fam', why: 'Threshold belum tepat sehingga turun sementara.' },
+      { id: '#31', code: 'EXP_027B', phase: 'Fase 3', oof: 0.67219, pub: 0.88666, priv: 0.88223, change: 'Strike 7: 10-Fold 7-Fam + Inverted-U @42%', why: 'Private melompat ke 0.8822 dan gap Pub→Priv menyusut ke -0.0044!' },
+      { id: '#32', code: 'EXP_028', phase: 'Fase 3', oof: 0.67219, pub: 0.87219, priv: 0.87015, change: 'Strike 8: Overfit Public LB (EBLUP warning)', why: 'Menyetel bobot ke Public menjatuhkan Public -0.0145 & Private -0.0121.' },
+      { id: '#33', code: 'Sub-36', phase: 'Fase 3', oof: null, pub: 0.86729, priv: 0.86413, change: 'Upload rekan tim (@42%)', why: 'Private 0.8641 (Δ -0.0032).' },
+      { id: '#34', code: 'EXP_029', phase: 'Fase 3', oof: 0.67285, pub: 0.88685, priv: 0.88021, change: '17-Model Marginal (tanpa X10, X11 → kena OVB)', why: 'Private mentok di 0.8802 karena racun OVB (-0.1844).' },
+      { id: '#35', code: 'EXP_030', phase: 'Fase 4', oof: 0.70409, pub: 0.89867, priv: 0.89308, change: 'Terobosan Bebas OVB #1: 4-Fam Backfit SCAD @41%', why: 'Private melonjak +0.01287 ke 0.8931!' },
+      { id: '#36', code: 'EXP_033 ★', phase: 'Fase 4', oof: 0.70651, pub: 0.89928, priv: 0.89882, change: 'JUARA #1 FINAL: 5-Fam Backfit + Two-Tower NAM @42%', why: 'Private 0.89882 (#1) · Fluktuasi Pub→Priv hanya -0.00046 (~2 baris)!' },
+      { id: '#37', code: 'Sub-40', phase: 'Fase 4', oof: null, pub: 0.89011, priv: 0.88767, change: 'Uji varian test-only @42%', why: 'Lebih rendah -0.0112 dibanding arsitektur 5-Fam EXP_033.' },
+      { id: '#38', code: 'EXP_034*', phase: 'Pasca-Tenggat', oof: 0.70651, pub: 0.89804, priv: 0.89969, change: 'Late Sub Konfirmasi (@43%, w2=2.2)', why: 'Private naik ke 0.89969 (+0.00165 di atas Public).' }
+    ];
+
+    const TEAMS = [
+      { rank: '#1', name: 'pecutAI (Tim Kita)', pub: 0.89928, priv: 0.89882, highlight: true },
+      { rank: '#2', name: 'Terminator-Paralel2', pub: 0.88650, priv: 0.87630, highlight: false },
+      { rank: '#3', name: 'DataAlchemists', pub: 0.84506, priv: 0.82790, highlight: false },
+      { rank: '#4', name: 'Beta-Paralel2', pub: 0.83963, priv: 0.81703, highlight: false },
+      { rank: '#5', name: 'AlphaAnalytics-Paralel2', pub: 0.70605, priv: 0.69260, highlight: false }
+    ];
+
+    let baMode = 'milestones';
+    let selectedSubIdx = 12; // EXP_033 default
+
+    function getActiveList() { return baMode === 'milestones' ? MILESTONES : ALL38; }
+
+    function setBaDataset(mode) {
+      baMode = mode;
+      selectedSubIdx = mode === 'milestones' ? 12 : 35; // EXP_033
+      document.getElementById('ds-btn-milestones').className = mode === 'milestones'
+        ? 'px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+      document.getElementById('ds-btn-all38').className = mode === 'all38'
+        ? 'px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer';
+      document.getElementById('sub-count-badge').textContent = mode === 'milestones' ? '14 Tonggak Utama' : '38 Submission Resmi Kaggle';
+      renderBaChart();
+      selectSub(selectedSubIdx);
+      renderSubTable();
+    }
+
+    function renderBaChart() {
+      const list = getActiveList();
+      const showOof  = document.getElementById('chk-oof').checked;
+      const showPub  = document.getElementById('chk-pub').checked;
+      const showPriv = document.getElementById('chk-priv').checked;
+
+      const W = 920, H = 300, padL = 54, padR = 24, padT = 22, padB = 54;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yMin = 0.36, yMax = 0.94;
+      const xOf = i => padL + (list.length === 1 ? plotW / 2 : (i / (list.length - 1)) * plotW);
+      const yOf = v => padT + ((yMax - v) / (yMax - yMin)) * plotH;
+
+      let grid = '';
+      [0.40, 0.50, 0.60, 0.70, 0.80, 0.90].forEach(yv => {
+        const yy = yOf(yv);
+        const isRef = (yv === 0.50 || yv === 0.90);
+        grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${isRef ? 'var(--muted-foreground)' : 'var(--border)'}" stroke-dasharray="${isRef ? '4,4' : 'none'}" stroke-width="${isRef ? 1.2 : 0.8}" opacity="${isRef ? 0.7 : 0.6}"/>`;
+        grid += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" class="mono-num">${yv.toFixed(2)}</text>`;
+      });
+
+      // Shaded vertical selection line
+      const selX = xOf(selectedSubIdx);
+      let selLine = `<line x1="${selX}" y1="${padT}" x2="${selX}" y2="${H - padB}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.7"/>`;
+
+      const buildPath = (key) => {
+        let d = '', open = false;
+        list.forEach((item, i) => {
+          const val = item[key];
+          if (val === null || val === undefined) { open = false; return; }
+          d += (open ? ' L ' : ' M ') + xOf(i).toFixed(1) + ' ' + yOf(val).toFixed(1);
+          open = true;
+        });
+        return d;
+      };
+
+      let paths = '';
+      if (showOof)  paths += `<path d="${buildPath('oof')}" fill="none" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+      if (showPub)  paths += `<path d="${buildPath('pub')}" fill="none" stroke="var(--chart-1)" stroke-width="2.6"/>`;
+      if (showPriv) paths += `<path d="${buildPath('priv')}" fill="none" stroke="var(--success)" stroke-width="2.6"/>`;
+
+      let points = '';
+      let xLabels = '';
+      const labelStep = list.length > 20 ? 3 : 1;
+
+      list.forEach((item, i) => {
+        const cx = xOf(i);
+        const isSel = i === selectedSubIdx;
+        if (showOof && item.oof !== null) {
+          const cy = yOf(item.oof);
+          points += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 6 : 3.8}" fill="var(--warning)" stroke="var(--card)" stroke-width="1.5" class="cursor-pointer" onclick="selectSub(${i})"><title>${item.code} OOF BA: ${item.oof.toFixed(5)}</title></circle>`;
+        }
+        if (showPub) {
+          const cy = yOf(item.pub);
+          points += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 6.5 : 4.2}" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5" class="cursor-pointer" onclick="selectSub(${i})"><title>${item.code} Public BA: ${item.pub.toFixed(5)}</title></circle>`;
+        }
+        if (showPriv) {
+          const cy = yOf(item.priv);
+          points += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 6.5 : 4.2}" fill="var(--success)" stroke="var(--card)" stroke-width="1.5" class="cursor-pointer" onclick="selectSub(${i})"><title>${item.code} Private BA: ${item.priv.toFixed(5)}</title></circle>`;
+        }
+        // Invisible wide hit column for easy clicking
+        const colW = plotW / Math.max(list.length, 1);
+        points += `<rect x="${cx - colW/2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent" class="cursor-pointer" onclick="selectSub(${i})"/>`;
+
+        if (i % labelStep === 0 || i === list.length - 1 || isSel) {
+          xLabels += `<text x="${cx}" y="${H - padB + 16}" text-anchor="end" transform="rotate(-32 ${cx} ${H - padB + 16})" fill="${isSel ? 'var(--primary)' : 'var(--muted-foreground)'}" font-size="10.5" font-weight="${isSel ? '700' : '400'}" class="mono-num cursor-pointer" onclick="selectSub(${i})">${item.code}</text>`;
+        }
+      });
+
+      document.getElementById('ba-svg-wrap').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto min-w-[680px]" role="img" aria-label="Grafik Balanced Accuracy OOF vs Public vs Private">
+          ${grid}
+          ${selLine}
+          ${paths}
+          ${points}
+          ${xLabels}
+          <text x="${W - padR}" y="${yOf(0.50) - 5}" text-anchor="end" fill="var(--muted-foreground)" font-size="10">Batas Acak (0.50)</text>
+          <text x="${W - padR}" y="${yOf(0.90) - 5}" text-anchor="end" fill="var(--muted-foreground)" font-size="10">Target 0.900</text>
+        </svg>
+      `;
+    }
+
+    function selectSub(idx) {
+      const list = getActiveList();
+      selectedSubIdx = Math.max(0, Math.min(list.length - 1, idx));
+      const cur = list[selectedSubIdx];
+      const prev = selectedSubIdx > 0 ? list[selectedSubIdx - 1] : null;
+      const deltaPP = cur.priv - cur.pub;
+      const deltaRows = Math.round(Math.abs(deltaPP) * 5000);
+      const stepPub = prev ? (cur.pub - prev.pub) : null;
+      const stepPriv = prev ? (cur.priv - prev.priv) : null;
+
+      document.getElementById('sub-inspector').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-bold mono-num mr-1.5">${cur.id} · ${cur.code}</span>
+            <span class="font-bold text-[var(--foreground)]">${cur.phase}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="selectSub(${selectedSubIdx - 1})" ${selectedSubIdx === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer disabled:opacity-40">← Sub Sebelumnya</button>
+            <button onclick="selectSub(${selectedSubIdx + 1})" ${selectedSubIdx === list.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer disabled:opacity-40">Sub Berikutnya →</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mono-num">
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)] font-sans">OOF BA Lokal (45k)</div>
+            <div class="text-base font-bold text-[var(--warning)] mt-0.5">${cur.oof !== null ? cur.oof.toFixed(5) : '— (Tidak dicatat)'}</div>
+            <div class="text-[var(--muted-foreground)] font-sans">${cur.oofType || 'Evaluasi Kaggle langsung'}</div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)] font-sans">Kaggle Public (30%)</div>
+            <div class="text-base font-bold text-[var(--chart-1)] mt-0.5">${cur.pub.toFixed(5)}</div>
+            <div class="text-[var(--muted-foreground)]">${stepPub !== null ? (stepPub >= 0 ? '+' : '') + stepPub.toFixed(5) + ' vs sub lalu' : 'Baseline awal'}</div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)] font-sans">Kaggle Private (70%)</div>
+            <div class="text-base font-bold text-[var(--success)] mt-0.5">${cur.priv.toFixed(5)}</div>
+            <div class="text-[var(--muted-foreground)]">${stepPriv !== null ? (stepPriv >= 0 ? '+' : '') + stepPriv.toFixed(5) + ' vs sub lalu' : 'Baseline awal'}</div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)] font-sans">Fluktuasi (Priv − Pub)</div>
+            <div class="text-base font-bold ${Math.abs(deltaPP) <= 0.002 ? 'text-[var(--success)]' : (deltaPP < -0.01 ? 'text-[var(--error)]' : 'text-[var(--warning)]')} mt-0.5">${(deltaPP >= 0 ? '+' : '') + deltaPP.toFixed(5)}</div>
+            <div class="text-[var(--muted-foreground)] font-sans">≈ ${deltaRows} baris dari 5.000</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--primary)] mb-0.5">Perubahan yang Dilakukan:</div>
+            <div>${cur.change}</div>
+          </div>
+          <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)]">
+            <div class="font-bold text-[var(--primary)] mb-0.5">Mengapa Skor Naik / Turun / Berfluktuasi?</div>
+            <div>${cur.why}</div>
+          </div>
+        </div>
+      `;
+      renderBaChart();
+      renderSubTable();
+    }
+
+    function renderSubTable() {
+      const list = getActiveList();
+      document.getElementById('sub-table-body').innerHTML = list.map((it, i) => {
+        const d = it.priv - it.pub;
+        const isSel = i === selectedSubIdx;
+        return `
+          <tr onclick="selectSub(${i})" class="cursor-pointer transition ${isSel ? 'bg-[var(--card)] font-semibold' : 'hover:bg-[var(--content)]'}">
+            <td class="py-1.5 px-2.5 mono-num ${isSel ? 'text-[var(--primary)] font-bold' : ''}">${it.id}</td>
+            <td class="py-1.5 px-2.5 mono-num font-semibold">${it.code}</td>
+            <td class="py-1.5 px-2.5 mono-num text-[var(--warning)]">${it.oof !== null ? it.oof.toFixed(4) : '—'}</td>
+            <td class="py-1.5 px-2.5 mono-num text-[var(--chart-1)]">${it.pub.toFixed(5)}</td>
+            <td class="py-1.5 px-2.5 mono-num text-[var(--success)] font-bold">${it.priv.toFixed(5)}</td>
+            <td class="py-1.5 px-2.5 mono-num ${Math.abs(d) <= 0.002 ? 'text-[var(--success)] font-bold' : (d < -0.01 ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]')}">${(d >= 0 ? '+' : '') + d.toFixed(5)}</td>
+            <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${it.change}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDeltaAndTeams() {
+      // Delta bars for 14 Milestones (scale -0.035 to +0.005)
+      document.getElementById('delta-bars').innerHTML = MILESTONES.map((it, i) => {
+        const d = it.priv - it.pub;
+        const absPct = Math.min(100, (Math.abs(d) / 0.032) * 100);
+        const col = Math.abs(d) <= 0.002 ? 'bg-[var(--success)]' : (d < -0.01 ? 'bg-[var(--error)]' : 'bg-[var(--warning)]');
+        return `
+          <div onclick="setBaDataset('milestones'); selectSub(${i});" class="grid grid-cols-12 items-center gap-2 cursor-pointer hover:bg-[var(--content)] rounded px-1 py-0.5">
+            <div class="col-span-3 mono-num font-semibold truncate">${it.code}</div>
+            <div class="col-span-6 h-2.5 rounded bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+              <div style="width:${Math.max(2, absPct).toFixed(1)}%" class="h-full ${col}"></div>
+            </div>
+            <div class="col-span-3 text-right mono-num ${Math.abs(d) <= 0.002 ? 'text-[var(--success)] font-bold' : ''}">${(d >= 0 ? '+' : '') + d.toFixed(5)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 5 Teams Comparison
+      document.getElementById('team-shake-table').innerHTML = TEAMS.map(t => {
+        const d = t.priv - t.pub;
+        const estRows = Math.round(Math.abs(d) * 5000);
+        return `
+          <div class="p-2.5 rounded-lg border ${t.highlight ? 'border-2 border-[var(--success)] bg-[var(--content)]' : 'border-[var(--border)] bg-[var(--content)]'} flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold ${t.highlight ? 'text-[var(--success)]' : ''}">${t.rank} · ${t.name}</div>
+              <div class="text-[var(--muted-foreground)] mono-num">Pub ${t.pub.toFixed(5)} → Priv ${t.priv.toFixed(5)}</div>
+            </div>
+            <div class="text-right mono-num">
+              <div class="font-bold ${t.highlight ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${(d >= 0 ? '+' : '') + d.toFixed(5)}</div>
+              <div class="text-[var(--muted-foreground)] font-sans">≈ ${estRows} baris</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const MODEL_MASTER = [
+      {
+        famKey: 'tree', fam: '1. Tree-Based (GBDT)', model: 'CatBoost · Blok 1A (28%)',
+        hp: 'iterations=800 (B1) / 550 (B2), lr=0.04, depth=6 / 4, l2_leaf_reg=6.0 / 8.0, early_stop=40, Offset 3 putaran (warm-start)',
+        baJoint: '0.70717', baH1: '0.64921', auc: '0.77032', ll: '0.41418', psiks: '0.0021 / 1.24%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'tree', fam: '1. Tree-Based (GBDT)', model: 'LightGBM · Blok 1A (22%)',
+        hp: 'rounds=700 / 500, lr=0.03, num_leaves=31 (B1) / 15 (B2), subsample=0.8, colsample=0.75, min_child=45 / 60, reg_lambda=4 / 6, Offset 8 putaran',
+        baJoint: '0.70365', baH1: '0.65082', auc: '0.76755', ll: '0.41517', psiks: '0.0016 / 1.23%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'tree', fam: '1. Tree-Based (GBDT)', model: 'XGBoost · Blok 1A (20%)',
+        hp: 'rounds=700 / 500, eta=0.03, max_depth=6 (B1) / 4 (B2), subsample=0.8, colsample=0.75, min_child_weight=25 / 35, lambda=4 / 6, Offset 4 putaran',
+        baJoint: '0.70395', baH1: '0.64958', auc: '0.76621', ll: '0.41680', psiks: '0.0017 / 1.45%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'tree', fam: '1. Tree-Based (GBDT)', model: 'GBDT (LGB+CB) · Blok 1B (50%)',
+        hp: 'LGB (lr=0.035, leaves=31, 600 rd, Offset 5 putaran) + CatBoost (lr=0.04, depth=6, 650 it, l2=6.0) pada 18 fitur inti',
+        baJoint: '— (Khusus B1B)', baH1: '0.64418', auc: '0.68193 (H1B)', ll: '—', psiks: '0.0020 / 2.08%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'logistic', fam: '2. Regresi Logistik (Kurva)', model: 'B-Spline GAM · Blok 1A (15%)',
+        hp: 'QuantileTransformer(500, normal) + SplineTransformer(n_knots=5 B1 / 6 B2, degree=3 kubik) + StandardScaler + LogisticRegression(C=0.25, max_iter=350) serentak',
+        baJoint: '0.70365', baH1: '0.64643', auc: '0.76779', ll: '0.41617', psiks: '0.0027 / 1.26%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'logistic', fam: '2. Regresi Logistik (Kurva)', model: 'B-Spline GAM · Blok 1B (25%)',
+        hp: 'QuantileTransformer(500) + SplineTransformer(n_knots=5, degree=3) + StandardScaler + LogisticRegression(C=0.35, max_iter=350) pada 18 fitur inti',
+        baJoint: '— (Khusus B1B)', baH1: '0.64264', auc: '0.68092 (H1B)', ll: '—', psiks: '0.0027 / 2.24%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'nn', fam: '3. Neural Network (NAM)', model: 'Two-Tower PyTorch NAM · Blok 1A (15%)',
+        hp: 'QuantileTransformer(500) → Menara 1 (48→128→64→1, LayerNorm+SiLU+Drop 0.15/0.10) + Menara 2 (11→48→24→1), AdamW(lr=2.5e-3, wd=2e-2), CosineLR, bs=512, 20 epoch',
+        baJoint: '0.70176', baH1: '0.64973', auc: '0.76782', ll: '0.41576', psiks: '0.0015 / 1.08%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'nn', fam: '3. Neural Network (NAM)', model: 'Two-Tower PyTorch NAM · Blok 1B (25%)',
+        hp: 'Arsitektur sama (Menara 1 input 18 fitur inti → 128→64→1 + Menara 2 11→48→24→1), AdamW(lr=2.5e-3, wd=2e-2), CosineLR, bs=512, 18 epoch',
+        baJoint: '— (Khusus B1B)', baH1: '0.64315', auc: '0.68015 (H1B)', ll: '—', psiks: '0.0063 / 2.42%', kaggle: 'Komponen EXP_033', hl: false
+      },
+      {
+        famKey: 'ens', fam: 'Ensemble Blok 1A & 1B', model: 'Gabungan 5 Model Blok 1A (100%)',
+        hp: 'Rata-rata berbobot: 0.28 CB + 0.22 LGB + 0.20 XGB + 0.15 GAM + 0.15 NAM (70% Pohon + 30% Kurva Halus)',
+        baJoint: '0.70651', baH1: '0.65126 (Tertinggi)', auc: '0.77051 (Tertinggi)', ll: '0.41384 (Terbaik)', psiks: '0.0032 / 1.52%', kaggle: 'Inti Skor B1', hl: false
+      },
+      {
+        famKey: 'ens', fam: 'SISTEM FINAL #1 (EXP_033)', model: 'B1 (50% 1A + 50% 1B) + 2.0·B2 + 0.8·MM8 + 0.8·MM9',
+        hp: 'S_final = z(z(B1 + 2.0·B2) + 0.8·MM8 + 0.8·MM9), B2 = z(z10 + 0.40·z11), pemotongan Top 42% (S_final >= +0.0906)',
+        baJoint: '0.70651 (Train)', baH1: '0.65917 (B1 Gab.)', auc: '0.77051 (Joint)', ll: '0.41384', psiks: '0.0027 / 1.44%', kaggle: '0.89928 / 0.89882 ★', hl: true
+      }
+    ];
+
+    function filterModels(key) {
+      ['all', 'tree', 'logistic', 'nn', 'ens'].forEach(k => {
+        const b = document.getElementById('mfilt-' + k);
+        b.className = k === key
+          ? 'px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer'
+          : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-semibold cursor-pointer';
+      });
+      const rows = MODEL_MASTER.filter(r => key === 'all' || r.famKey === key);
+      document.getElementById('model-master-body').innerHTML = rows.map(r => `
+        <tr class="${r.hl ? 'bg-[var(--content)] font-semibold' : ''}">
+          <td class="py-2 px-2.5 font-semibold ${r.hl ? 'text-[var(--success)]' : 'text-[var(--primary)]'}">${r.fam}</td>
+          <td class="py-2 px-2.5 font-semibold">${r.model}</td>
+          <td class="py-2 px-2.5 text-[var(--muted-foreground)]">${r.hp}</td>
+          <td class="py-2 px-2.5 mono-num font-bold text-[var(--warning)]">${r.baJoint}</td>
+          <td class="py-2 px-2.5 mono-num font-bold">${r.baH1}</td>
+          <td class="py-2 px-2.5 mono-num">${r.auc}</td>
+          <td class="py-2 px-2.5 mono-num">${r.ll}</td>
+          <td class="py-2 px-2.5 mono-num">${r.psiks}</td>
+          <td class="py-2 px-2.5 mono-num ${r.hl ? 'text-[var(--success)] font-bold' : 'text-[var(--muted-foreground)]'}">${r.kaggle}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Initialize all views
+    selectStage(0);
+    selectFeatureBlock('1A');
+    setOvbMode('direct');
+    setBfStep(1);
+    setNamMode('train');
+    loadPreset('45165');
+    renderBaLab();
+    renderDeltaAndTeams();
+    setBaDataset('milestones');
+    filterModels('all');
+  </script>
+</body>
+</html>

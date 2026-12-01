@@ -14,7 +14,7 @@
 | Kode | Berkas Final | Ukuran | SHA-256 |
 | :---: | :--- | :---: | :--- |
 | **Doc-A** | `reports/STA1581_Final_Report_pecutAI_Rank1.html` | `1394.6 KB` | `CE73E7688C19256ED635E561EE5AFD4C8C22A6B73B17D3FA250A0F31A581DDEE` |
-| **Doc-B** | `reports/STA1581_Presentasi_pecutAI.pdf` | `716.4 KB` | `2A5953C0BC70AF8C9E5761CD148AE70671CDA6F3DBBA88EC80CE0983CDA9FB52` |
+| **Doc-B** | `reports/STA1581_Presentasi_pecutAI.pdf` | `772.2 KB` | `ED58A40DD344F8932B61C1A516CD3D3CC6D434CB37B85FCCABD9BF78D5A62BAD` |
 
 ### Berkas Pendukung Hari Rabu (Internal Tim)
 - **Doc-C (Playbook Q&A 5 Menit):** `reports/STA1581_Playbook_QA_5Menit_pecutAI.md`
