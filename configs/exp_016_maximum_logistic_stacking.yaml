@@ -1,0 +1,45 @@
+experiment_id: EXP_016
+description: Maximum Tuned Logistic Super-Ensemble & Stacking (Basis Expansion, Splines, Interactions, WoE, Bagged Logits & Meta-Stacker)
+date: '2026-11-12'
+author: pecutAI
+hardware: Local Workstation (R-4.6.1)
+model_family: Maximum_Logistic_Stacking_Ensemble
+motivation: >
+  Scientific investigation into the upper performance boundary of pure logistic models when
+  augmented with basis expansions (splines, interactions, WoE), heavy hyperparameter tuning,
+  and stacking/blending meta-learners.
+base_models:
+  - id: base1_multi_alpha_elasticnet
+    name: Multi-Alpha Fine-Grid ElasticNet Logit
+    features: Curated 30 Features
+    tuning: Grid search over alpha in [0.0..1.0] and 100 lambda values
+  - id: base2_penalized_interactions
+    name: Quadratic & Pairwise Interaction Regularized Logit
+    features: 30 Curated + 55 Interaction & Quadratic terms (85 features total)
+    regularization: ElasticNet (alpha=0.20)
+  - id: base3_spline_gam_logit
+    name: Natural Cubic Spline Logistic Model (Non-Linear Log-Odds)
+    features: Natural splines (df=3) on top continuous features + linear terms
+    regularization: Ridge/L2 penalization to prevent overfitting on knots
+  - id: base4_woe_binned_logit
+    name: Weight-of-Evidence (WoE) Binned Credit-Scoring Logit
+    features: Monotonic quantile risk bins with out-of-fold WoE transformations
+    regularization: L2 Ridge
+  - id: base5_bagged_logistic_forest
+    name: Bootstrap Bagged Logistic Forest (Random Subspace Logit)
+    architecture: 60 regularized logistic models trained on 80% bootstrap samples and 70% feature subspaces
+  - id: base6_logistic_perceptron
+    name: Single Hidden Layer Logistic Network (nnet)
+    architecture: Soft non-linear logistic combinations with weight decay
+meta_stacker:
+  architecture: Constrained Non-Negative Logistic Meta-Learner + Nelder-Mead Simplex Optimal Ensemble
+  input: Out-Of-Fold Logits from 6 diverse logistic families
+cv_scheme:
+  type: StratifiedKFold
+  n_splits: 5
+  folds_file: data/cv_folds.parquet
+  random_state: 42
+policy:
+  tabular_format: 100% Apache Parquet (.parquet)
+  csv_allowed: false
+  leakage_prevention: Drop ID, Fold-safe centering and scaling, Out-of-fold WoE calculation

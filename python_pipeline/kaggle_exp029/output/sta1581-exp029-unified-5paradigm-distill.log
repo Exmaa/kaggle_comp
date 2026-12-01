@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":13.030033045,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":13.030096895,"data":"\n"}
+,{"stream_name":"stdout","time":13.030103987,"data":"[MODULE 1] Building 50,000-Row Unsupervised Geometry on X1..X9 ONLY (Zero Leakage)\n"}
+,{"stream_name":"stdout","time":18.445819657,"data":"  Built 10 unsupervised 50k geometry features in 5.6s\n"}
+,{"stream_name":"stdout","time":18.588475869,"data":"\n"}
+,{"stream_name":"stdout","time":18.588508288,"data":"[MODULE 2] Gen-1 Teacher OOF (10-Fold LGBM+CB) -\u003e Confident Learning + Soft Targets\n"}
+,{"stream_name":"stdout","time":83.996879982,"data":"  Gen-1 B1A OOF AUC = 0.72832 | Brier = 0.13473 (71.1s)\n"}
+,{"stream_name":"stdout","time":83.999354822,"data":"  Confident Learning: downweighted 2250 / 45000 noisy rows (loss \u003e= 1.875) to w=0.25\n"}
+,{"stream_name":"stdout","time":83.999391794,"data":"\n"}
+,{"stream_name":"stdout","time":83.999401091,"data":"[MODULE 3] Born-Again Distilled 10-Fold 7-Family Zoo on Block 1A (shape=(45000, 48))\n"}
+,{"stream_name":"stdout","time":383.039223052,"data":"\n"}
+,{"stream_name":"stdout","time":383.039298741,"data":"[MODULE 4] In-Fold Platt/Temperature Calibration per Family (Evaluating against TRUE Y_train!)\n"}
+,{"stream_name":"stdout","time":384.184510016,"data":"  B1A_cb6   | AUC=0.73085 | Brier: 0.13511 -\u003e 0.13457 (Cal) | LogLoss=0.42961\n"}
+,{"stream_name":"stdout","time":385.451979053,"data":"  B1A_cb7   | AUC=0.73061 | Brier: 0.13516 -\u003e 0.13458 (Cal) | LogLoss=0.42908\n"}
+,{"stream_name":"stdout","time":386.659660709,"data":"  B1A_lgb31 | AUC=0.72560 | Brier: 0.13572 -\u003e 0.13507 (Cal) | LogLoss=0.43039\n"}
+,{"stream_name":"stdout","time":387.855702507,"data":"  B1A_lgb55 | AUC=0.72587 | Brier: 0.13566 -\u003e 0.13494 (Cal) | LogLoss=0.43015\n"}
+,{"stream_name":"stdout","time":388.979135113,"data":"  B1A_xgb6  | AUC=0.72536 | Brier: 0.13573 -\u003e 0.13505 (Cal) | LogLoss=0.43038\n"}
+,{"stream_name":"stdout","time":390.060659753,"data":"  B1A_et    | AUC=0.72139 | Brier: 0.13630 -\u003e 0.13573 (Cal) | LogLoss=0.43229\n"}
+,{"stream_name":"stdout","time":391.233627094,"data":"  B1A_gam   | AUC=0.72143 | Brier: 0.13776 -\u003e 0.13568 (Cal) | LogLoss=0.43227\n"}
+,{"stream_name":"stdout","time":392.250730735,"data":"  B1A_mlp   | AUC=0.71040 | Brier: 0.13728 -\u003e 0.13807 (Cal) | LogLoss=0.44640\n"}
+,{"stream_name":"stdout","time":392.251874452,"data":"\n"}
+,{"stream_name":"stdout","time":392.251933095,"data":"[MODULE 5] Block 1B Core Distilled (X5,X7,X8,X9) \u0026 Block 2 Smooth 2D Surface (X10,X11)\n"}
+,{"stream_name":"stdout","time":501.272648607,"data":"  B1B_Core_Distill Cal | AUC=0.68990 | Brier=0.13924\n"}
+,{"stream_name":"stdout","time":501.304798682,"data":"  B2_GBDT_Distill  Cal | AUC=0.65391 | Brier=0.14463\n"}
+,{"stream_name":"stdout","time":501.339859918,"data":"  B2_2D_Spline     Cal | AUC=0.65045 | Brier=0.14506\n"}
+,{"stream_name":"stdout","time":501.388012143,"data":"\n"}
+,{"stream_name":"stdout","time":501.388603853,"data":"\u003e\u003e\u003e [FINAL GEN-2 B1A CAL-MoM] OOF AUC = 0.72927 | Brier = 0.13465 | LogLoss = 0.42864\n"}
+,{"stream_name":"stdout","time":501.521196473,"data":"[DONE] Saved exp029_oof_probs.parquet (45000, 15) \u0026 exp029_test_probs.parquet (5000, 14) in 488.7s\n"}
+,{"stream_name":"stderr","time":505.002682336,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":505.002715755,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":505.254653597,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":505.254693917,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":506.24063902,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":507.022215755,"data":"[NbConvertApp] Writing 414519 bytes to __results__.html\n"}
+]

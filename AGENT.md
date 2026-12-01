@@ -16,10 +16,26 @@ Dokumen ini adalah **Instruksi Operasional Standar (SOP)** bagi Agen AI (Antigra
   $$\text{Balanced Accuracy} = \frac{1}{2}\left(\frac{\text{TP}}{\text{TP} + \text{FN}} + \frac{\text{TN}}{\text{TN} + \text{FP}}\right)$$
 - **Bahasa Pemrograman Wajib:** **R** (menggunakan Rscript `C:\Program Files\R\R-4.6.1\bin\Rscript.exe`).
 - **Aturan Output Tugas Kuliah:** 
-  1. Repositori Kaggle + Prediksi Test.
-  2. Sintaks program lengkap dalam format **HTML** (hasil kompilasi RMarkdown).
-  3. Dokumen presentasi dalam format **PDF** (durasi presentasi 20 menit).
-- **Aturan Kuota Submission:** Maksimal **5 kali submit per hari**. Reset setiap pukul **00:00 UTC (07:00 WIB)**. Batas akhir: **28 November 2026 pukul 23:59 WIB**.
+  1. Repositori Kaggle + Prediksi Test (`https://www.kaggle.com/competitions/data-science-competition-2026`).
+  2. Sintaks program lengkap dalam format **HTML** (hasil kompilasi RMarkdown) — wajib memuat penjelasan sintaks, mengikuti tahapan pemodelan, serta menampilkan seluruh plot dan output yang muncul di slide presentasi.
+  3. Dokumen presentasi dalam format **PDF** — wajib dipresentasikan oleh seluruh anggota kelompok (4 orang), dikumpulkan **H-1** sebelum hari presentasi.
+- **Aturan Kuota & Hasil Kaggle:**
+  - Maksimal **5 kali submit per hari**, reset pukul **00:00 UTC (07:00 WIB)**. Batas akhir: **28 November 2026 pukul 23:59 WIB** (`2026-11-28T17:00:00Z`).
+  - Metrik resmi: **Balanced Accuracy Score** (`sklearn.metrics.balanced_accuracy_score`). Peringkat akhir ditentukan oleh **Private Leaderboard (70% data test)**; Public Leaderboard menggunakan 30% data test; *late submission* tidak mengubah peringkat resmi.
+  - **Final Private Leaderboard (Resmi Kaggle API):** `#1 pecutAI (0.89882)`, `#2 Terminator-Paralel2 (0.87630)`, `#3 DataAlchemists (0.82790)`, `#4 Beta-Paralel2 (0.81703)`, `#5 AlphaAnalytics-Paralel2 (0.69260)`.
+
+### 1.1 Teknis Presentasi & Peer-Review (Wajib Diperhatikan Agen saat Menyusun Slide & Laporan)
+- **Durasi Ketat:** **15 menit presentasi + 5 menit sesi tanya jawab** (total 20 menit, anti-*overtime*). Seluruh 4 anggota kelompok wajib berbicara.
+- **Kriteria Penilaian (7 Aspek):** Ranking Kaggle, tahapan pemodelan (laporan & presentasi), kreativitas/*feature engineering*, interpretasi hasil & *insight*, kualitas visualisasi, cara presentasi, dan kemampuan menjawab pertanyaan.
+- **Mekanisme Sesi Tanya Jawab:** Hanya kelompok penanya yang ditugaskan yang boleh bertanya langsung:
+  1. **PecutAI** (penyaji) → **Beta** (penanya)
+  2. **DataAlchemists** (penyaji) → **Terminator** (penanya)
+  3. **AlphaAnalytics** (penyaji) → **PecutAI** (penanya)
+  4. **Beta** (penyaji) → **AlphaAnalytics** (penanya)
+  5. **Terminator** (penyaji) → **PecutAI** (penanya)
+- **Peer-Review Wajib (Google Form):** `https://forms.gle/DrWbepvi9H6rZLFT6`
+  - Setiap kelompok wajib menilai 4 kelompok penyaji lain (kecuali kelompok sendiri) melalui 1 perwakilan setelah masing-masing presentasi + Q&A selesai.
+  - Isi **Evaluating Group** (kelompok penilai) dan **Presenting Group** (kelompok yang dinilai) secara objektif berdasarkan: kualitas analisis, pemodelan, interpretasi hasil, visualisasi, penyampaian presentasi, serta *feedback* konstruktif.
 
 ---
 

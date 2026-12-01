@@ -1,0 +1,60 @@
+experiment_id: "EXP_012"
+name: "Transductive_Contrastive_Neural_Manifold_and_Graph_Diffusion_Push80"
+description: >
+  Terobosan melampaui batas AUC 0.800+ dan optimasi Youden Peak 13.34% melalui 5 Paradigma Terintegrasi:
+  (1) Self-Supervised Tabular Contrastive Learning (SCARF) pada 50.000 pelanggan (45k train + 5k test transductive pool),
+  (2) Transductive Harmonic Graph & Manifold Diffusion (k-NN graph pada representasi laten SCARF),
+  (3) Deep TabResNet-GLU dengan prior-shift asymmetric cross-entropy loss (pos_weight = 6.496),
+  (4) Asymmetric LightGBM pada augmented space (44 FE v4 domain + 64 SCARF latent representations = 108 features),
+  (5) Transductive Super-Learner Nelder-Mead Rank Blend dengan Kalibrasi Puncak Youden Test (13.34% / 667 baris).
+
+execution_environment:
+  target: "Kaggle Private R GPU Kernel (T4/P100, Internet ON)"
+  language: "R"
+  gpu_recommended: true
+  runner_script: "modeling_script/15_exp012_contrastive_push80_kaggle.R"
+
+data:
+  train_path: "data/training_data_tugas_praktikum_DataScience.parquet"
+  test_path: "data/testing_data_tugas_praktikum_DataScience.parquet"
+  cv_folds_path: "data/cv_folds.parquet"
+  drop_columns: ["ID"]
+  target_column: "Y"
+
+validation:
+  scheme: "StratifiedKFold"
+  n_splits: 5
+  seed: 1581
+  metrics:
+    primary: "OOF_ROC_AUC"
+    secondary: "BA_at_1334"
+    threshold_policy: "Youden Peak Vertex 13.34% (667 rows on test set)"
+  zero_leakage_enforcement:
+    - "ID dropped strictly from all model features"
+    - "Transductive graph diffusion strictly excludes validation fold labels"
+
+models:
+  paradigm_1:
+    name: "SCARF_Self_Supervised_Contrastive_Encoder"
+    pool_size: 50000
+    corruption_rate: 0.25
+    latent_dim: 64
+    tau: 0.15
+  paradigm_2:
+    name: "Transductive_Harmonic_Graph_Diffusion"
+    k_neighbors: 15
+    alpha: 0.82
+    metric: "cosine"
+  paradigm_3:
+    name: "Deep_TabResNet_GLU"
+    hidden_dim: 128
+    blocks: 2
+    pos_weight: 6.496
+  paradigm_4:
+    name: "SCARF_Augmented_LightGBM"
+    total_features: 108
+    learning_rate: 0.025
+    num_leaves: 42
+  paradigm_5:
+    name: "Super_Learner_Rank_Nelder_Mead_Blend"
+    calibration: "Youden Peak (Top 13.34% / 667 rows)"

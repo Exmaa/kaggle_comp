@@ -1,0 +1,52 @@
+experiment_id: EXP_014
+description: Curated 30-Feature Multi-Family Super-Ensemble & Distillation on Kaggle Cloud
+date: '2026-11-09'
+author: pecutAI
+hardware: Kaggle Cloud Kernel (4-Core CPU / GPU P100)
+features:
+  selection_method: Multistage Boruta Shadow-Test + mRMR Multicollinearity + ElasticNet L1/L2
+  n_raw_features: 11
+  n_engineered_selected: 19
+  total_features: 30
+models:
+  - family: lightgbm
+    params:
+      num_leaves: 42
+      max_depth: 6
+      learning_rate: 0.03
+      subsample: 0.82
+      colsample_bytree: 0.78
+  - family: xgboost
+    params:
+      max_depth: 5
+      learning_rate: 0.035
+      subsample: 0.85
+      colsample_bytree: 0.75
+  - family: catboost
+    params:
+      depth: 6
+      learning_rate: 0.04
+      l2_leaf_reg: 4.0
+  - family: extra_trees
+    params:
+      n_estimators: 220
+      max_depth: 12
+      min_samples_leaf: 3
+  - family: super_ensemble_blend
+    method: Nelder-Mead Simplex constrained on Dirichlet space
+  - family: distillation_student
+    teacher: Super-Ensemble Soft Continuous Probabilities
+    objective: regression
+cv_scheme:
+  type: StratifiedKFold
+  n_splits: 5
+  random_state: 42
+threshold_exploration:
+  - prior_pi: 0.1867
+  - vertex1334: 0.1334
+  - valley: 0.1286
+  - conservative: 0.1200
+policy:
+  tabular_format: 100% Apache Parquet (.parquet)
+  csv_allowed: false
+  leakage_prevention: Drop ID, Fold-safe centroid/median fitting

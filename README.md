@@ -105,6 +105,56 @@ KAGGLE_AUTO_WIN/
 
 ---
 
+## Ketentuan Hasil Kaggle, Deliverable, & Teknis Presentasi
+
+### 1. Konteks & Ketentuan Hasil Kompetisi Kaggle
+- **Kompetisi:** [Data Science Competition 2026](https://www.kaggle.com/competitions/data-science-competition-2026) (`Community`, 5 tim peserta).
+- **Metrik Evaluasi Resmi:** **Balanced Accuracy Score** (`sklearn.metrics.balanced_accuracy_score`) $=\frac{1}{2}(\text{Sensitivity} + \text{Specificity})$.
+- **Aturan Evaluasi & Batas Waktu:**
+  - Kuota submission maksimal **5 kali/hari**; tenggat akhir **28 November 2026 pukul 23:59 WIB** (`2026-11-28T17:00:00Z`).
+  - Peringkat akhir ditentukan oleh **Private Leaderboard (70% data uji)** dari submission yang dipilih sebelum tenggat (Public Leaderboard memakai 30% data uji; *late submission* tidak mengubah peringkat resmi).
+  - Kaggle Notebook (jika digunakan) wajib berstatus **Private**.
+- **Hasil Akhir Private Leaderboard (Resmi Kaggle API):**
+
+| Peringkat | Tim | Final Private Score (BA) |
+| :---: | :--- | :---: |
+| **1** | **pecutAI** | **0.89882** |
+| 2 | Terminator-Paralel2 | 0.87630 |
+| 3 | DataAlchemists | 0.82790 |
+| 4 | Beta-Paralel2 | 0.81703 |
+| 5 | AlphaAnalytics-Paralel2 | 0.69260 |
+
+### 2. Ketentuan Deliverable & Kriteria Penilaian Proyek
+Berdasarkan panduan resmi [`meta_data/Project Praktikum Sains Data.pptx`](meta_data/Project%20Praktikum%20Sains%20Data.pptx):
+1. **Kaggle + Prediksi:** Peringkat di Leaderboard Kaggle dengan pemodelan 100% menggunakan bahasa **R**.
+2. **File Sintaks Program (`.html`):** Hasil kompilasi RMarkdown yang wajib memuat **penjelasan sintaks** (bukan hanya kode mentah), mengikuti tahapan pemodelan secara runtut, serta **memuat seluruh plot dan output yang ditampilkan pada slide presentasi**.
+3. **File Presentasi (`.pdf`):** Bebas format desain, tetapi **wajib dipresentasikan oleh seluruh anggota kelompok (4 orang)**.
+4. **Tenggat Dokumen:** Dikumpulkan **H-1** (satu hari sebelum hari presentasi).
+5. **7 Kriteria Penilaian:** (1) Ranking di Kaggle, (2) Penerapan & penyajian tahapan pemodelan, (3) Kreativitas termasuk *feature engineering*, (4) Interpretasi hasil & *insight*, (5) Kualitas visualisasi, (6) Kualitas/cara presentasi, (7) Kemampuan menjawab pertanyaan.
+
+### 3. Teknis Presentasi & Mekanisme Peer-Review (Hari Rabu)
+- **Alokasi Waktu:** Total **20 menit** per kelompok — **15 menit presentasi + 5 menit sesi tanya jawab** (ketat untuk mencegah *overtime*).
+- **Aturan Sesi Tanya Jawab:** Hanya kelompok yang ditugaskan sebagai **penanya** yang diperbolehkan mengajukan pertanyaan langsung kepada kelompok penyaji.
+
+| No | Kelompok Penyaji | Kelompok Penanya |
+| :---: | :--- | :--- |
+| 1 | **PecutAI** | **Beta** |
+| 2 | DataAlchemists | Terminator |
+| 3 | AlphaAnalytics | **PecutAI** |
+| 4 | Beta | AlphaAnalytics |
+| 5 | Terminator | **PecutAI** |
+
+- **Catatan Tugas Tim PecutAI:** Menjawab pertanyaan dari **Beta**, serta menyiapkan pertanyaan kritis untuk **AlphaAnalytics** dan **Terminator**.
+- **Penilaian Peer-Review Wajib via Google Form:** [https://forms.gle/DrWbepvi9H6rZLFT6](https://forms.gle/DrWbepvi9H6rZLFT6)
+  1. Setiap kelompok wajib menilai **seluruh kelompok penyaji kecuali kelompoknya sendiri**.
+  2. Penilaian dilakukan **setelah** kelompok penyaji menyelesaikan presentasi dan sesi tanya jawab.
+  3. Cukup **1 perwakilan per kelompok** yang mengisi form berdasarkan hasil diskusi/kesepakatan anggota.
+  4. Setiap kelompok wajib mengisi form sebanyak **4 kali** (untuk 4 kelompok penyaji yang berbeda).
+  5. Pilih nama kelompok penilai pada **Evaluating Group** dan nama kelompok yang dinilai pada **Presenting Group**.
+  6. Berikan penilaian objektif berdasarkan **kualitas analisis, pemodelan, interpretasi hasil, visualisasi, dan penyampaian presentasi**, disertai *feedback* yang relevan dan konstruktif.
+
+---
+
 ## Cara Menjalankan Pipeline & Audit Parquet
 
 ```powershell

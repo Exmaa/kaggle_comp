@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":15.937801119,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":15.937866503,"data":"\n"}
+,{"stream_name":"stdout","time":15.937874533,"data":"[MODULE 1] Building 50,000-Row Unsupervised Geometry on X1..X9 ONLY (Zero Leakage)\n"}
+,{"stream_name":"stdout","time":22.108122522,"data":"  Built 10 geometry features in 6.3s\n"}
+,{"stream_name":"stdout","time":22.259331114,"data":"\n"}
+,{"stream_name":"stdout","time":22.259515866,"data":"[MODULE 2] Running 10-Fold Alternating Backfitting (3 rounds/fold x 4 families)...\n"}
+,{"stream_name":"stdout","time":61.795578091,"data":"  Fold  1/10 done (39.5s) | Joint CB AUC=0.76887 | LGB=0.76626\n"}
+,{"stream_name":"stdout","time":100.729747146,"data":"  Fold  2/10 done (38.9s) | Joint CB AUC=0.77662 | LGB=0.77276\n"}
+,{"stream_name":"stdout","time":141.543503915,"data":"  Fold  3/10 done (40.8s) | Joint CB AUC=0.77980 | LGB=0.77418\n"}
+,{"stream_name":"stdout","time":176.303876983,"data":"  Fold  4/10 done (34.8s) | Joint CB AUC=0.76950 | LGB=0.76447\n"}
+,{"stream_name":"stdout","time":219.424794324,"data":"  Fold  5/10 done (43.1s) | Joint CB AUC=0.76461 | LGB=0.76219\n"}
+,{"stream_name":"stdout","time":264.121349393,"data":"  Fold  6/10 done (44.7s) | Joint CB AUC=0.77522 | LGB=0.77358\n"}
+,{"stream_name":"stdout","time":303.923429742,"data":"  Fold  7/10 done (39.8s) | Joint CB AUC=0.76888 | LGB=0.76418\n"}
+,{"stream_name":"stdout","time":340.539876053,"data":"  Fold  8/10 done (36.6s) | Joint CB AUC=0.77083 | LGB=0.76933\n"}
+,{"stream_name":"stdout","time":378.944411475,"data":"  Fold  9/10 done (38.4s) | Joint CB AUC=0.76055 | LGB=0.75808\n"}
+,{"stream_name":"stdout","time":421.902512776,"data":"  Fold 10/10 done (43.0s) | Joint CB AUC=0.75516 | LGB=0.75140\n"}
+,{"stream_name":"stdout","time":421.903015437,"data":"\n"}
+,{"stream_name":"stdout","time":421.903041378,"data":"====================================================================================================\n"}
+,{"stream_name":"stdout","time":421.903048418,"data":"[SCAD 45,000-ROW VERIFICATION — ZERO-OVB DIRECT ADDITIVE DECOMPOSITION]\n"}
+,{"stream_name":"stdout","time":421.903055029,"data":"====================================================================================================\n"}
+,{"stream_name":"stdout","time":421.948878373,"data":"  SCAD_lgb  | Joint(H1+H2) AUC=0.76565 (LL=0.41581) | H1 AUC=0.71252 | H2 AUC=0.64944 | Corr(H1,+sqX10)=+0.0550\n"}
+,{"stream_name":"stdout","time":421.994736427,"data":"  SCAD_xgb  | Joint(H1+H2) AUC=0.76521 (LL=0.41683) | H1 AUC=0.71171 | H2 AUC=0.64862 | Corr(H1,+sqX10)=+0.0601\n"}
+,{"stream_name":"stdout","time":422.041163026,"data":"  SCAD_cb   | Joint(H1+H2) AUC=0.76898 (LL=0.41439) | H1 AUC=0.70996 | H2 AUC=0.65095 | Corr(H1,+sqX10)=+0.0842\n"}
+,{"stream_name":"stdout","time":422.086583587,"data":"  SCAD_gam  | Joint(H1+H2) AUC=0.76781 (LL=0.41615) | H1 AUC=0.69591 | H2 AUC=0.65106 | Corr(H1,+sqX10)=+0.1675\n"}
+,{"stream_name":"stdout","time":422.09027624,"data":"----------------------------------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":422.110507439,"data":"  \u003e\u003e\u003e SCAD_ENS | Joint(H1+H2) OOF AUC = 0.76915 | LogLoss = 0.41419\n"}
+,{"stream_name":"stdout","time":422.111751903,"data":"  \u003e\u003e\u003e OVB CHECK: Corr(H1_dir_ens, +sqX10) = +0.0847 | Corr(H1B_dir_ens, +sqX10) = -0.1036\n"}
+,{"stream_name":"stdout","time":422.263144906,"data":"[DONE] Saved exp030_scad_oof.parquet (45000, 13) \u0026 exp030_scad_test.parquet (5000, 12) in 406.5s\n"}
+,{"stream_name":"stderr","time":426.070797782,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":426.070853977,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":426.40798478,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":426.408022286,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":427.50043784,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":428.307687536,"data":"[NbConvertApp] Writing 402777 bytes to __results__.html\n"}
+]

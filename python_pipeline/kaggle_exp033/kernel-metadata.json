@@ -1,0 +1,16 @@
+{
+  "id": "emanxaaa/sta1581-exp033-converged-scad-nam",
+  "title": "sta1581-exp033-converged-scad-nam",
+  "code_file": "exp033_converged_scad_nam.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "data-science-competition-2026"
+  ],
+  "kernel_sources": []
+}

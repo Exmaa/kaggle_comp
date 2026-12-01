@@ -1,0 +1,17 @@
+{
+  "id": "emanxaaa/sta1581-exp026-decoupled-45k-nonlinear",
+  "title": "STA1581 EXP026 Block Decoupled 45k Nonlinear",
+  "code_file": "exp026_decoupled_45k_nonlinear.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "data-science-competition-2026"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

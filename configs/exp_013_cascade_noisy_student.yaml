@@ -1,0 +1,54 @@
+experiment_id: "EXP_013"
+name: "Cascade_Hurdle_Noisy_Student_and_Multi_Family_Rank_Stacking"
+description: >
+  Pelatihan komprehensif non-submission yang mengintegrasikan seluruh insight komunitas Kaggle & domain perbankan:
+  (1) Two-Stage Hurdle Gatekeeper: menyaring pelanggan bernilai sachet & zero-data yang tidak bankable,
+  (2) Feature Engineering v5: Banking Ticket Size, Digital Spend Ratio, dan Monetary Polarity,
+  (3) Noisy Student Semi-Supervised Pseudo-Labeling pada 5.000 data uji (sample weight w=0.35),
+  (4) Multi-Family Ensemble Zoo: Random Forest (ranger), LightGBM, ExtraTrees, dan Regularized Linear,
+  (5) Percentile Rank Stacking & Dual-Threshold Calibration (Youden Peak 13.34% & Density Valley 12.86%).
+
+execution_environment:
+  target: "Kaggle Private Kernel / Local High-Speed Runner"
+  language: "R"
+  gpu_recommended: false
+  runner_script: "modeling_script/16_exp013_cascade_noisy_student_kaggle.R"
+
+data:
+  train_path: "data/training_data_tugas_praktikum_DataScience.parquet"
+  test_path: "data/testing_data_tugas_praktikum_DataScience.parquet"
+  cv_folds_path: "data/cv_folds.parquet"
+  drop_columns: ["ID"]
+  target_column: "Y"
+
+validation:
+  scheme: "StratifiedKFold"
+  n_splits: 5
+  seed: 1581
+  metrics:
+    primary: "OOF_ROC_AUC"
+    secondary: "BA_at_1334"
+    tertiary: "BA_at_Valley"
+  zero_leakage_enforcement:
+    - "ID dropped strictly from all predictor features"
+    - "Pseudo-labeling done strictly out-of-fold without test label leakage"
+
+models:
+  stage_1:
+    name: "Sachet_Eligibility_Hurdle"
+    rule: "Zero-data flag combined with low ticket size screen"
+  stage_2:
+    name: "Noisy_Student_Semi_Supervised_Augmentation"
+    pseudo_weights: 0.35
+    top_pos_quantile: 0.90
+    bottom_neg_quantile: 0.50
+  stage_3:
+    name: "Multi_Family_Zoo"
+    models:
+      - "RandomForest (n_estimators=180, class_weight balanced)"
+      - "LightGBM (learning_rate=0.025, num_leaves=36)"
+      - "ExtraTrees (n_estimators=160, max_depth=12)"
+      - "LogisticRegression (regularized L2)"
+  stage_4:
+    name: "Percentile_Rank_Nelder_Mead_Stacking"
+    calibration: "Dual Point: Vertex 13.34% (667 rows) and Low-Density Valley 12.86% (643 rows)"

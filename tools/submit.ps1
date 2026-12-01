@@ -175,7 +175,8 @@ $nextNum = [int]$meta.ledger_rows + 1
 $subId   = ("SUB_{0:D3}" -f $nextNum)
 $ts      = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 
-$recRes = & $Rscript --vanilla "R/submission_helper.R" "record" $resolvedLedger $subId $ts $fileInfo.Name $hash $ModelName ([string]$Threshold) ([string]$count1) ([string]$pct1) $Message
+$fileName = [System.IO.Path]::GetFileName($File)
+$recRes = & $Rscript --vanilla "R/submission_helper.R" "record" $resolvedLedger $subId $ts $fileName $hash $ModelName ([string]$Threshold) ([string]$count1) ([string]$pct1) $Message
 
 Write-Host "[OK] Submission berhasil dikirim ke Kaggle dan dicatat ke $LedgerPath sebagai $subId!" -ForegroundColor Green
 

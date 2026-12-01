@@ -1,0 +1,17 @@
+{
+  "id": "emanxaaa/sta1581-exp025b-sign-aligned-45k-gbdt",
+  "title": "STA1581 EXP025B Sign Aligned 45k GBDT",
+  "code_file": "exp025b_sign_aligned_45k_gbdt.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "data-science-competition-2026"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

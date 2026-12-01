@@ -1,0 +1,28 @@
+[{"stream_name":"stdout","time":16.445778329,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":16.558863675,"data":"\n"}
+,{"stream_name":"stdout","time":16.558928215,"data":"[BLOCK 1A] 10-Fold 7-Family SOTA on X1..X9 ONLY (shape=(45000, 38))\n"}
+,{"stream_name":"stdout","time":546.959031505,"data":"  B1A_cb6   OOF AUC = 0.72895\n"}
+,{"stream_name":"stdout","time":546.976601706,"data":"  B1A_cb8   OOF AUC = 0.72865\n"}
+,{"stream_name":"stdout","time":546.994163307,"data":"  B1A_lgb31 OOF AUC = 0.72670\n"}
+,{"stream_name":"stdout","time":547.011913863,"data":"  B1A_lgb63 OOF AUC = 0.72679\n"}
+,{"stream_name":"stdout","time":547.029387498,"data":"  B1A_xgb6  OOF AUC = 0.72732\n"}
+,{"stream_name":"stdout","time":547.046607776,"data":"  B1A_xgb8  OOF AUC = 0.72651\n"}
+,{"stream_name":"stdout","time":547.062859834,"data":"  B1A_et    OOF AUC = 0.71985\n"}
+,{"stream_name":"stdout","time":547.075668039,"data":"  B1A_rf    OOF AUC = 0.72319\n"}
+,{"stream_name":"stdout","time":547.088998105,"data":"  B1A_mlp   OOF AUC = 0.71478\n"}
+,{"stream_name":"stdout","time":547.103075031,"data":"  \u003e\u003e\u003e B1A_SOTA_ENS (10-Fold 7-Fam) OOF AUC = 0.72916 (530.8s)\n"}
+,{"stream_name":"stdout","time":547.103178845,"data":"\n"}
+,{"stream_name":"stdout","time":547.103186176,"data":"[BLOCK 1B] 10-Fold Core SOTA (X5,X7,X8,X9 ONLY, shape=(45000, 18))\n"}
+,{"stream_name":"stdout","time":617.198927156,"data":"  \u003e\u003e\u003e B1B_CORE_SOTA OOF AUC = 0.68711 (600.9s)\n"}
+,{"stream_name":"stdout","time":617.199023036,"data":"\n"}
+,{"stream_name":"stdout","time":617.199032473,"data":"[BLOCK 2] 10-Fold 2D Smooth Surface (X10,X11 ONLY, shape=(45000, 8))\n"}
+,{"stream_name":"stdout","time":652.104527398,"data":"  \u003e\u003e\u003e B2_X1011_SOTA OOF AUC = 0.65177 (635.8s)\n"}
+,{"stream_name":"stdout","time":652.286261237,"data":"\n"}
+,{"stream_name":"stdout","time":652.286298558,"data":"[DONE] Saved exp027_oof_probs.parquet (45000, 14) \u0026 exp027_test_probs.parquet (5000, 13) in 636.0s\n"}
+,{"stream_name":"stderr","time":656.704318275,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":656.704370403,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":657.076964226,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":657.077003483,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":658.245531937,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":659.083327501,"data":"[NbConvertApp] Writing 367089 bytes to __results__.html\n"}
+]

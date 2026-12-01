@@ -1,0 +1,36 @@
+[{"stream_name":"stdout","time":11.272571961,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":17.298349783,"data":"\n"}
+,{"stream_name":"stdout","time":17.298382734,"data":"[EXP_033] Running 10-Fold 8-Round Converged SCAD + OVB-Free H1B + Two-Tower NAM...\n"}
+,{"stream_name":"stdout","time":112.345175174,"data":"  Fold  1/10 (95.0s) | CB=0.77071 | LGB=0.76660 | NAM=0.76735\n"}
+,{"stream_name":"stdout","time":202.576587891,"data":"  Fold  2/10 (90.2s) | CB=0.77919 | LGB=0.77513 | NAM=0.77015\n"}
+,{"stream_name":"stdout","time":295.942174563,"data":"  Fold  3/10 (93.4s) | CB=0.78168 | LGB=0.77809 | NAM=0.78054\n"}
+,{"stream_name":"stdout","time":384.83319268,"data":"  Fold  4/10 (88.9s) | CB=0.76972 | LGB=0.76730 | NAM=0.76767\n"}
+,{"stream_name":"stdout","time":481.019023554,"data":"  Fold  5/10 (96.2s) | CB=0.76673 | LGB=0.76556 | NAM=0.76432\n"}
+,{"stream_name":"stdout","time":574.36922814,"data":"  Fold  6/10 (93.3s) | CB=0.77681 | LGB=0.77438 | NAM=0.77192\n"}
+,{"stream_name":"stdout","time":665.933857991,"data":"  Fold  7/10 (91.6s) | CB=0.77060 | LGB=0.76665 | NAM=0.76717\n"}
+,{"stream_name":"stdout","time":751.60656215,"data":"  Fold  8/10 (85.7s) | CB=0.77180 | LGB=0.77027 | NAM=0.77129\n"}
+,{"stream_name":"stdout","time":840.754590381,"data":"  Fold  9/10 (89.1s) | CB=0.76061 | LGB=0.75861 | NAM=0.76149\n"}
+,{"stream_name":"stdout","time":932.3701606,"data":"  Fold 10/10 (91.6s) | CB=0.75671 | LGB=0.75224 | NAM=0.75537\n"}
+,{"stream_name":"stdout","time":932.371138644,"data":"\n"}
+,{"stream_name":"stdout","time":932.371169902,"data":"==========================================================================================================\n"}
+,{"stream_name":"stdout","time":932.371178062,"data":"[EXP_033 CONVERGED 45,000-ROW VERIFICATION — FULL OVB ELIMINATION FOR H1 \u0026 H1B + TWO-TOWER NAM]\n"}
+,{"stream_name":"stdout","time":932.371248348,"data":"==========================================================================================================\n"}
+,{"stream_name":"stdout","time":932.389579149,"data":"  CONV_cb   | Joint(H1+H2) AUC=0.77032 (LL=0.41418) | Corr(H1,+sqX10)=+0.1495\n"}
+,{"stream_name":"stdout","time":932.406742453,"data":"  CONV_lgb  | Joint(H1+H2) AUC=0.76755 (LL=0.41517) | Corr(H1,+sqX10)=+0.1172\n"}
+,{"stream_name":"stdout","time":932.422978777,"data":"  CONV_xgb  | Joint(H1+H2) AUC=0.76621 (LL=0.41680) | Corr(H1,+sqX10)=+0.1364\n"}
+,{"stream_name":"stdout","time":932.439709824,"data":"  CONV_gam  | Joint(H1+H2) AUC=0.76779 (LL=0.41617) | Corr(H1,+sqX10)=+0.1674\n"}
+,{"stream_name":"stdout","time":932.455819817,"data":"  CONV_nam  | Joint(H1+H2) AUC=0.76782 (LL=0.41576) | Corr(H1,+sqX10)=+0.1352\n"}
+,{"stream_name":"stdout","time":932.466291737,"data":"  H1B_gbdt  | AUC=0.68193 | Corr(H1B,+sqX10)=-0.1453  (EXP_030 was -0.1036!)\n"}
+,{"stream_name":"stdout","time":932.476174721,"data":"  H1B_gam   | AUC=0.68092 | Corr(H1B,+sqX10)=-0.1236  (EXP_030 was -0.1036!)\n"}
+,{"stream_name":"stdout","time":932.486015728,"data":"  H1B_nam   | AUC=0.68015 | Corr(H1B,+sqX10)=-0.1225  (EXP_030 was -0.1036!)\n"}
+,{"stream_name":"stdout","time":932.488761398,"data":"----------------------------------------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":932.503943068,"data":"  \u003e\u003e\u003e CONV5_ENS | Joint(H1+H2) OOF AUC = 0.77051 | LogLoss = 0.41384\n"}
+,{"stream_name":"stdout","time":932.504832055,"data":"  \u003e\u003e\u003e OVB FREE  : Corr(H1_conv_ens, +sqX10) = +0.1420 | Corr(H1B_conv_ens, +sqX10) = -0.1349\n"}
+,{"stream_name":"stdout","time":932.606369758,"data":"[DONE] Saved exp033_conv_oof.parquet (45000, 18) \u0026 exp033_conv_test.parquet (5000, 17) in 921.5s\n"}
+,{"stream_name":"stderr","time":935.620696545,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":935.620721883,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":935.79544517,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":935.795483509,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":936.514614845,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":937.130269344,"data":"[NbConvertApp] Writing 441328 bytes to __results__.html\n"}
+]

@@ -1,0 +1,29 @@
+[{"stream_name":"stdout","time":11.885181982,"data":"[FILES] Found train=['/kaggle/input/competitions/data-science-competition-2026/training_data_tugas_praktikum_STA1581.csv'], test=['/kaggle/input/competitions/data-science-competition-2026/testing_data_tugas_praktikum_STA1581.csv']\n"}
+,{"stream_name":"stdout","time":12.016984384,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":12.093432961,"data":"\n"}
+,{"stream_name":"stdout","time":12.093469791,"data":"[TRACK 1] 45k 11-Feat Non-Linear Ensemble -\u003e Quantile-Mirror X10/X11 Test\n"}
+,{"stream_name":"stdout","time":88.424841001,"data":"  T1_lgb OOF AUC = 0.76894\n"}
+,{"stream_name":"stdout","time":88.432866981,"data":"  T1_xgb OOF AUC = 0.76902\n"}
+,{"stream_name":"stdout","time":88.440518852,"data":"  T1_cb  OOF AUC = 0.77204\n"}
+,{"stream_name":"stdout","time":88.448244563,"data":"  T1_rf  OOF AUC = 0.76610\n"}
+,{"stream_name":"stdout","time":88.456122704,"data":"  T1_et  OOF AUC = 0.75965\n"}
+,{"stream_name":"stdout","time":88.456634624,"data":"\n"}
+,{"stream_name":"stdout","time":88.456644384,"data":"[TRACK 2] 45k Core-6 ONLY Non-Linear Ensemble -\u003e Quantile-Mirror X10/X11 Test\n"}
+,{"stream_name":"stdout","time":104.848924049,"data":"  T2_Core6_Ens OOF AUC = 0.72871\n"}
+,{"stream_name":"stdout","time":104.850115399,"data":"\n"}
+,{"stream_name":"stdout","time":104.850132929,"data":"[TRACK 3] 45k Sign-Aligned Monotonic GBDT (X8+,X9+,X10+,X11+,X5-,X7-) -\u003e Raw Test\n"}
+,{"stream_name":"stdout","time":113.151455347,"data":"  T3_Mono_Ens OOF AUC = 0.76650\n"}
+,{"stream_name":"stdout","time":113.152217108,"data":"\n"}
+,{"stream_name":"stdout","time":113.152228748,"data":"[TRACK 4] 45k Domain-FE Non-Linear GBDT -\u003e QM Test\n"}
+,{"stream_name":"stdout","time":138.116233755,"data":"  T4_FE_Ens OOF AUC = 0.77404\n"}
+,{"stream_name":"stdout","time":138.116635215,"data":"\n"}
+,{"stream_name":"stdout","time":138.116646475,"data":"[TRACK 5] Plan C: High-Confidence Semi-Supervised Tree Distillation on Test\n"}
+,{"stream_name":"stdout","time":143.59357675,"data":"\n"}
+,{"stream_name":"stdout","time":143.59361732,"data":"[DONE] Saved /kaggle/working/exp025b_test_probs.parquet shape=(5000, 16) in 131.7s (ZERO CSV!)\n"}
+,{"stream_name":"stderr","time":146.301795154,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":146.301832814,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":146.536995478,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":146.537019178,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":147.326145868,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":147.827977106,"data":"[NbConvertApp] Writing 354471 bytes to __results__.html\n"}
+]

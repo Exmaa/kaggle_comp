@@ -1,0 +1,41 @@
+experiment_id: EXP_015
+description: Baseline Logistic Regression with Optimal Variable Selection (ElasticNet & Lasso)
+date: '2026-11-09'
+author: pecutAI
+hardware: Local Workstation (R-4.6.1)
+model_family: Regularized_Logistic_Regression
+specifications_tested:
+  - id: m1_raw_lasso
+    name: Logit Raw 11 (L1 Lasso)
+    features: 11
+    alpha: 1.0
+    oof_roc_auc: 0.74551
+  - id: m2_raw_ridge
+    name: Logit Raw 11 (L2 Ridge)
+    features: 11
+    alpha: 0.0
+    oof_roc_auc: 0.74504
+  - id: m3_curated_elasticnet
+    name: Logit Curated 30 (ElasticNet)
+    features: 30
+    alpha: 0.5
+    oof_roc_auc: 0.75597
+  - id: m4_top15_lasso
+    name: Logit Top 15 (Parsimonious Lasso)
+    features: 15
+    alpha: 1.0
+    oof_roc_auc: 0.74804
+best_model:
+  name: Logit Curated 30 (ElasticNet)
+  oof_roc_auc: 0.75597
+  ba_at_vertex1334: 0.62879
+  precision_at_vertex1334: 0.4799
+  active_features: 29
+cv_scheme:
+  type: StratifiedKFold
+  n_splits: 5
+  random_state: 42
+policy:
+  tabular_format: 100% Apache Parquet (.parquet)
+  csv_allowed: false
+  leakage_prevention: Drop ID, Fold-safe centering and scaling

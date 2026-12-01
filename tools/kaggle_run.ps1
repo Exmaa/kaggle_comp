@@ -13,7 +13,7 @@ param(
 
     [string]$KernelSlug = "kaggle-auto-win-sta1581-dl-llm-gpu",
     [string]$Title      = "Kaggle Auto Win STA1581 DL LLM GPU",
-    [switch]$EnableGpu  = $true
+    $EnableGpu          = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -149,7 +149,7 @@ $payload = @{
     language               = "python"
     kernelType             = "script"
     isPrivate              = $true
-    enableGpu              = [bool]$EnableGpu
+    enableGpu              = [bool]($EnableGpu -match '(?i)true|1')
     enableTpu              = $false
     enableInternet         = $true
     datasetDataSources     = @("donkeys/bge-small-en", "shinomoriaoshi/sentencetransformersallminilml6v2")

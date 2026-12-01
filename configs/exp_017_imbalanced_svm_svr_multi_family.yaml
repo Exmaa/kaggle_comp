@@ -1,0 +1,75 @@
+experiment_id: EXP_017
+title: Multi-Paradigm Imbalanced Ensemble with Tuned SVM, SVR, Non-Parametric & Parametric Fusion
+prd_references:
+  audit_critique: workflow/PRD_AUDIT_CRITIQUE_v1_to_v3.md
+  pre_execution_prd: workflow/PRD_v4_PRE_EXECUTION_MULTI_PARADIGM_IMBALANCED.md
+  execution_runbook: workflow/PRD_v4_EXECUTION_AND_EVALUATION_RUNBOOK.md
+date: '2026-11-25'
+author: pecutAI
+execution_mode: KAGGLE_CLOUD_NON_SUBMISSION
+competition_submission_allowed: false
+kaggle_kernel:
+  slug: emanxaaa/sta1581-exp017-imbalanced-svm-svr-ensemble
+  is_private: true
+  enable_gpu: true
+cv_scheme:
+  type: StratifiedKFold
+  n_splits: 5
+  seed: 1581
+  source: data/cv_folds.parquet
+  folds_sha256_prefix: feb32c5146ef34de
+  leakage_policy: Strictly In-Fold Preprocessing, Resampling, Tuning, Calibration, Meta-Stacking, and Thresholding
+features:
+  count: 30
+  description: 11 Raw (X1-X11) + 19 Curated Boruta-mRMR Domain Features (ID explicitly dropped)
+  tree_preprocessing: Raw curated 30 features
+  kernel_distance_parametric_preprocessing: In-Fold QuantileTransformer(normal/RankGauss) + StandardScaler + clip(-5,5)
+imbalanced_strategies_tested:
+  - R1_Natural_Prior
+  - R2_Cost_Sensitive_Exact_4.356
+  - R3_InFold_SMOTE
+  - R4_InFold_Borderline_SMOTE
+  - R5_InFold_SMOTE_Tomek
+  - R6_EasyEnsemble_Balanced_1to1_Bagging
+  - probability_recalibration: Exact Bayes Prior-Shift Log-Odds Correction (Elkan 2001) + In-Fold Platt Scaling
+model_families:
+  A_NonLinear_Ensembles:
+    - A1_LGB_Natural
+    - A2_LGB_CostSens
+    - A3_LGB_SMOTE
+    - A4_LGB_BorderSMOTE
+    - A5_LGB_SMOTETomek
+    - A6_LGB_EasyEns
+    - A7_XGB_CostSens
+    - A8_XGB_EasyEns
+    - A9_CatBoost_Balanced
+    - A10_CatBoost_Natural
+    - A11_Balanced_RF
+    - A12_Balanced_ExtraTrees
+    - A13_HistGB_Balanced
+  B_Tuned_SVM_and_SVR:
+    - B1_LinearSVM_Tuned_Cal
+    - B2_Nystroem_RBF_SVM_Tuned
+    - B3_Bagged_Exact_RBF_SVC_Tuned
+    - B4_Nystroem_RBF_SVR_Tuned
+    - B5_Bagged_Exact_RBF_SVR_Tuned
+  C_NonParametric_NonTree:
+    - C1_KNN_MultiScale_DistWeighted
+    - C2_Spline_GAM_Balanced
+    - C3_Nystroem_KernelRidge_RBF
+  D_Parametric:
+    - D1_ElasticNet_Interactions_Bal
+    - D2_Shrinkage_LDA
+    - D3_Regularized_QDA_Tuned
+    - D4_RankGauss_GaussianNB_Tuned
+  E_Deep_Neural:
+    - E1_TabMLP_Residual_Focal
+meta_ensembles_nested_cv:
+  - ENS_1_Nested_NonNeg_Logit_Stack
+  - ENS_2_Nested_Simplex_AUC_Brier
+  - ENS_3_Nested_Caruana_Rank_HillClimb
+  - ENS_4_Nested_NonLinear_Meta_GBDT
+policy:
+  tabular_format: 100% Apache Parquet (.parquet)
+  csv_allowed: false
+  zero_autonomous_submission: true

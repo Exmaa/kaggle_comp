@@ -1,0 +1,27 @@
+[{"stream_name":"stdout","time":12.832304416,"data":"[DATA] Train=(45000, 13) (pos=0.1867), Test=(5000, 12)\n"}
+,{"stream_name":"stdout","time":12.879031212,"data":"\n"}
+,{"stream_name":"stdout","time":12.879088985,"data":"[BLOCK 1A] 45k Non-Linear 5-Family on X1..X9 ONLY (100% In-Dist)\n"}
+,{"stream_name":"stdout","time":112.375861851,"data":"  B1A_lgb OOF AUC = 0.72506\n"}
+,{"stream_name":"stdout","time":112.387828454,"data":"  B1A_xgb OOF AUC = 0.72572\n"}
+,{"stream_name":"stdout","time":112.399684193,"data":"  B1A_cb  OOF AUC = 0.72749\n"}
+,{"stream_name":"stdout","time":112.411546335,"data":"  B1A_rf  OOF AUC = 0.72285\n"}
+,{"stream_name":"stdout","time":112.423133663,"data":"  B1A_et  OOF AUC = 0.71102\n"}
+,{"stream_name":"stdout","time":112.436597457,"data":"  \u003e\u003e\u003e B1A_ENS OOF AUC = 0.72719\n"}
+,{"stream_name":"stdout","time":112.436639403,"data":"\n"}
+,{"stream_name":"stdout","time":112.436645876,"data":"[BLOCK 1B] 45k Non-Linear Core (X5,X7,X8,X9 ONLY)\n"}
+,{"stream_name":"stdout","time":127.267812593,"data":"  \u003e\u003e\u003e B1B_CORE4 OOF AUC = 0.68820\n"}
+,{"stream_name":"stdout","time":127.268668711,"data":"\n"}
+,{"stream_name":"stdout","time":127.268695333,"data":"[BLOCK 2A] 45k 2D Non-Linear on X10, X11 ONLY\n"}
+,{"stream_name":"stdout","time":135.362172291,"data":"  \u003e\u003e\u003e B2A_X1011 OOF AUC = 0.65238\n"}
+,{"stream_name":"stdout","time":135.3630121,"data":"\n"}
+,{"stream_name":"stdout","time":135.363036955,"data":"[BLOCK 2B] 45k Strictly Monotonic (-1,-1) 2D Curve on X10, X11 ONLY\n"}
+,{"stream_name":"stdout","time":138.478260175,"data":"  \u003e\u003e\u003e B2B_X1011_MONO OOF AUC = 0.64530\n"}
+,{"stream_name":"stdout","time":138.612407169,"data":"\n"}
+,{"stream_name":"stdout","time":138.612440548,"data":"[DONE] Saved exp026_oof_probs.parquet (45000, 11) \u0026 exp026_test_probs.parquet (5000, 10) in 126.0s\n"}
+,{"stream_name":"stderr","time":142.225394301,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":142.225432886,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":142.588348924,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":142.588387822,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":143.756670871,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":144.522766176,"data":"[NbConvertApp] Writing 345129 bytes to __results__.html\n"}
+]
